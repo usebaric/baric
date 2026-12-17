@@ -1,0 +1,265 @@
+name: OSS Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing SemVer tag to build (e.g. v0.2.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify-semver:
+    name: Verify SemVer Tag & Extract Release Notes
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      ref: ${{ steps.tagref.outputs.ref }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - name: Normalize tag ref
+        id: tagref
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          EVENT_REF: ${{ github.ref }}
+        run: |
+          RAW="${INPUT_TAG:-$EVENT_REF}"
+          TAG="${RAW#refs/tags/}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "ERROR: Invalid SemVer tag format '$TAG'" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.tagref.outputs.ref }}
+          fetch-depth: 0
+
+      - name: Validate tag against VERSION, Cargo.toml, Cargo.lock & CHANGELOG.md
+        id: meta
+        env:
+          TAG: ${{ steps.tagref.outputs.tag }}
+          REF: ${{ steps.tagref.outputs.ref }}
+        run: |
+          VER="${TAG#v}"
+          TAG_SHA="$(git rev-parse --verify "${REF}^{commit}")"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          if [[ "$TAG_SHA" != "$HEAD_SHA" ]]; then
+            echo "ERROR: Checked-out HEAD ($HEAD_SHA) does not match $REF ($TAG_SHA)!" >&2
+            exit 1
+          fi
+
+          FILE_VER="$(tr -d '[:space:]' < VERSION)"
+          python3 - "$VER" "$FILE_VER" << 'PY'
+          import json, pathlib, sys, tomllib
+
+          expected, file_ver = sys.argv[1], sys.argv[2]
+          cargo_ver = tomllib.loads(pathlib.Path("Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+          if file_ver != expected or cargo_ver != expected:
+              sys.stderr.write(f"ERROR: Version mismatch: tag={expected}, VERSION={file_ver}, Cargo.toml={cargo_ver}\n")
+              sys.exit(1)
+
+          lock_pkgs = {
+              p.get("name"): p.get("version")
+              for p in tomllib.loads(pathlib.Path("Cargo.lock").read_text(encoding="utf-8")).get("package", [])
+          }
+          for crate in ("baric-core", "baric-probe", "baric-cli"):
+              if lock_pkgs.get(crate) != expected:
+                  sys.stderr.write(f"ERROR: Cargo.lock {crate}={lock_pkgs.get(crate)} != {expected}\n")
+                  sys.exit(1)
+
+          pin = json.loads(pathlib.Path("vendor/baric-net-measure/VENDOR-PIN.json").read_text(encoding="utf-8"))
+          v_cargo = tomllib.loads(pathlib.Path("vendor/baric-net-measure/Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+          if pin.get("version") != v_cargo or lock_pkgs.get("baric-net-measure") != pin.get("version"):
+              sys.stderr.write(f"ERROR: Vendored crate version drift in VENDOR-PIN/Cargo.toml/Cargo.lock\n")
+              sys.exit(1)
+          PY
+
+          python3 - "$VER" << 'PY' > RELEASE_NOTES.md
+          import pathlib, re, sys
+          ver = sys.argv[1]
+          txt = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          m = re.search(rf"^## \[{re.escape(ver)}\](?: - .*)?$", txt, flags=re.MULTILINE)
+          if not m:
+              sys.stderr.write(f"ERROR: Missing '## [{ver}]' section in CHANGELOG.md\n")
+              sys.exit(1)
+          rest = txt[m.end():]
+          nxt = re.search(r"^## \[", rest, flags=re.MULTILINE)
+          body = (rest[:nxt.start()] if nxt else rest).strip()
+          print(body)
+          PY
+
+          if [[ "$VER" == *"-"* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: RELEASE_NOTES.md
+
+  build-static-musl:
+    name: Build Static amd64 musl Release (--locked)
+    needs: verify-semver
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify-semver.outputs.ref }}
+          fetch-depth: 0
+
+      - name: Prepare Zig global cache directory
+        run: mkdir -p /home/runner/.cache/zig-global
+
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
+          targets: x86_64-unknown-linux-musl
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "oss-release-musl"
+          cache-directories: /home/runner/.cache/zig-global
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild
+
+      - uses: ./.github/actions/setup-zig
+        with:
+          version: "0.17.1"
+
+      - name: Verify clean git archive (--locked), build static linux-amd64 binary & package
+        env:
+          TAG: ${{ needs.verify-semver.outputs.tag }}
+        run: |
+          TARGET="x86_64-unknown-linux-musl"
+          GIT_SHA="$(git rev-parse --short=9 HEAD)"
+
+          CLEAN_SRC="/tmp/baric-oss-clean-archive"
+          rm -rf "$CLEAN_SRC"
+          mkdir -p "$CLEAN_SRC"
+          git archive --format=tar "refs/tags/${TAG}" | tar -xf - -C "$CLEAN_SRC"
+
+          mkdir -p dist
+          cp "${CLEAN_SRC}/vendor/baric-net-measure/VENDOR-PIN.json" dist/VENDOR-PIN.json
+
+          (
+            cd "$CLEAN_SRC"
+            if grep -rnE 'std::(fs|net|process)|libc::' crates/baric-core/src/ vendor/baric-net-measure/src/; then
+              echo "ERROR: I/O dependency leaked into baric-core or baric-net-measure!" >&2
+              exit 1
+            fi
+            export CARGO_TARGET_DIR="${GITHUB_WORKSPACE}/target"
+            export ZIG_GLOBAL_CACHE_DIR="/home/runner/.cache/zig-global"
+            cargo fmt --all -- --check
+            cargo clippy --locked --workspace --all-targets -- -D warnings
+            cargo test --locked --workspace
+            cargo run --locked --package baric-net-measure --example offline_conformance > "${GITHUB_WORKSPACE}/dist/offline_conformance.json"
+            BARIC_GIT_SHA="$GIT_SHA" cargo zigbuild --locked --release --package baric-cli --target "$TARGET"
+          )
+
+          python3 - << 'PY'
+          import hashlib, json, pathlib, sys
+          pin = json.loads(pathlib.Path("dist/VENDOR-PIN.json").read_text(encoding="utf-8"))
+          actual = hashlib.sha256(pathlib.Path("dist/offline_conformance.json").read_bytes()).hexdigest()
+          expected = pin.get("offline_conformance_sha256")
+          if actual != expected:
+              sys.stderr.write(f"ERROR: offline_conformance.json SHA-256 ({actual}) != VENDOR-PIN ({expected})\n")
+              sys.exit(1)
+          print(f"[release] Verified offline_conformance.json SHA-256 matches VENDOR-PIN: {actual}")
+          PY
+
+          BIN="${GITHUB_WORKSPACE}/target/${TARGET}/release/baric"
+          SIZE_BYTES="$(stat -c%s "$BIN")"
+          if (( SIZE_BYTES >= 5242880 )); then
+            echo "ERROR: Release binary (${SIZE_BYTES} B) exceeded 5 MiB zero-tokio budget!" >&2
+            exit 1
+          fi
+          if strings "$BIN" | grep -E '(/Users/[^/]+/|/home/[^/]+/)' | grep -vE '/build/(home|users|baric)'; then
+            echo "ERROR: Local developer path leaked in release binary!" >&2
+            exit 1
+          fi
+          if readelf -d "$BIN" | grep -q 'NEEDED'; then
+            echo "ERROR: Release binary is dynamically linked!" >&2
+            exit 1
+          fi
+
+          PKG_DIR="baric-${TAG}-${TARGET}"
+          mkdir -p "dist/${PKG_DIR}/docs" "dist/${PKG_DIR}/profiles" "dist/${PKG_DIR}/skills/baric-diagnostics"
+          cp "$BIN" "dist/${PKG_DIR}/baric"
+          chmod 0755 "dist/${PKG_DIR}/baric"
+          cp "${CLEAN_SRC}/README.md" "${CLEAN_SRC}/CHANGELOG.md" "${CLEAN_SRC}/LICENSE" "dist/${PKG_DIR}/"
+          cp "${CLEAN_SRC}/docs/supported-environments.md" "dist/${PKG_DIR}/docs/"
+          cp dist/VENDOR-PIN.json dist/offline_conformance.json "dist/${PKG_DIR}/"
+          cp "${CLEAN_SRC}/profiles/archetypes.toml" "${CLEAN_SRC}/profiles/catalog.toml" "dist/${PKG_DIR}/profiles/"
+          cp "${CLEAN_SRC}/skills/baric-diagnostics/SKILL.md" "dist/${PKG_DIR}/skills/baric-diagnostics/"
+          tar -C dist -czf "dist/${PKG_DIR}.tar.gz" "${PKG_DIR}"
+          (cd dist && sha256sum "${PKG_DIR}.tar.gz" VENDOR-PIN.json offline_conformance.json | sort -k2 > SHA256SUMS && sha256sum -c SHA256SUMS)
+
+      - name: Attest SLSA Build Provenance (Public Repos Only)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/baric-${{ needs.verify-semver.outputs.tag }}-x86_64-unknown-linux-musl.tar.gz
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-x86_64-unknown-linux-musl
+          path: |
+            dist/*.tar.gz
+            dist/VENDOR-PIN.json
+            dist/offline_conformance.json
+            dist/SHA256SUMS
+
+  publish:
+    name: Publish GitHub Release
+    needs: [verify-semver, build-static-musl]
+    runs-on: ubuntu-slim
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Consolidate release assets & SHA256SUMS
+        run: |
+          mkdir -p release-out
+          find artifacts -maxdepth 3 \( -name '*.tar.gz' -o -name 'VENDOR-PIN.json' -o -name 'offline_conformance.json' \) -exec cp {} release-out/ \;
+          (cd release-out && sha256sum *.tar.gz VENDOR-PIN.json offline_conformance.json | sort -k2 > SHA256SUMS && sha256sum -c SHA256SUMS)
+          cat release-out/SHA256SUMS
+          cp artifacts/release-notes/RELEASE_NOTES.md RELEASE_NOTES.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.verify-semver.outputs.tag }}
+          name: "Baric ${{ needs.verify-semver.outputs.tag }}"
+          body_path: RELEASE_NOTES.md
+          prerelease: ${{ needs.verify-semver.outputs.prerelease == 'true' }}
+          files: |
+            release-out/*.tar.gz
+            release-out/VENDOR-PIN.json
+            release-out/offline_conformance.json
+            release-out/SHA256SUMS

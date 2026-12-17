@@ -1,0 +1,18 @@
+[package]
+name = "baric-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Baric CLI for Linux VPS, VDS, and bare-metal pressure diagnostics."
+
+[[bin]]
+name = "baric"
+path = "src/main.rs"
+
+[dependencies]
+baric-core = { path = "../baric-core" }
+baric-probe = { path = "../baric-probe" }
+serde_json = { workspace = true }

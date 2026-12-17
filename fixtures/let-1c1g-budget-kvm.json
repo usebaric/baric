@@ -1,0 +1,352 @@
+{
+  "schema_version": "report.v1",
+  "node_id": "let-1c1g-kvm",
+  "generated_at_unix": 1765470000,
+  "inventory": {
+    "os": {
+      "distro_pretty_name": "Debian GNU/Linux 13 (trixie)",
+      "kernel_release": "6.12.5-amd64",
+      "uptime_secs": {
+        "state": "observed",
+        "value": 172800
+      },
+      "running_unprivileged": true
+    },
+    "virt": {
+      "virt_kind": "kvm",
+      "dmi_product": "KVM",
+      "dmi_vendor": "BaricFixture",
+      "hypervisor_source": "fixture",
+      "cpuinfo_hypervisor_flag": true,
+      "lxcfs_remount_detected": false,
+      "cgroup_generation": "v2_unified"
+    },
+    "cpu": {
+      "model_name": "AMD EPYC / Intel Xeon Fixture CPU",
+      "vendor_id": "AuthenticAMD",
+      "arch": "x86_64",
+      "logical_cores": 1,
+      "physical_cores": 1,
+      "cache_size_kib": 32768,
+      "cpuinfo_mhz": 2600.0,
+      "scaling_cur_mhz": {
+        "state": "unknown",
+        "reason": "guest"
+      },
+      "scaling_max_mhz": {
+        "state": "unknown",
+        "reason": "guest"
+      },
+      "scaling_governor": {
+        "state": "unknown",
+        "reason": "guest"
+      },
+      "isa_flags": {
+        "aes_ni": true,
+        "avx": true,
+        "avx2": true,
+        "avx512": false,
+        "sha_ni": true,
+        "neon": false,
+        "nested_virt_vmx_svm": false
+      }
+    },
+    "memory": {
+      "mem_total_kib": {
+        "state": "observed",
+        "value": 1048576
+      },
+      "mem_available_kib": {
+        "state": "observed",
+        "value": 817152
+      },
+      "swap_total_kib": {
+        "state": "observed",
+        "value": 0
+      },
+      "swap_free_kib": {
+        "state": "observed",
+        "value": 0
+      },
+      "zram_devices_present": false,
+      "swappiness": {
+        "state": "observed",
+        "value": 60
+      },
+      "transparent_hugepage": {
+        "state": "observed",
+        "value": "madvise"
+      }
+    },
+    "mounts": [
+      {
+        "mount_point": "/",
+        "device": "/dev/vda1",
+        "fs_type": "ext4",
+        "total_bytes": 21474836480,
+        "avail_bytes": 17179869184,
+        "inodes_total": 4000000,
+        "inodes_avail": 3800000,
+        "rotational": {
+          "state": "observed",
+          "value": false
+        },
+        "is_network_or_fuse": false
+      }
+    ],
+    "media": {
+      "dri_render_nodes": [],
+      "intel_qsv_or_vaapi_hint": false,
+      "nvidia_device_present": false,
+      "amd_gpu_present": false
+    },
+    "network": {
+      "ipv4_present": true,
+      "ipv6_global_present": true,
+      "default_mtu": 1500,
+      "tcp_congestion_control": {
+        "state": "observed",
+        "value": "bbr"
+      },
+      "default_qdisc": {
+        "state": "observed",
+        "value": "fq"
+      },
+      "tcp_fastopen": {
+        "state": "observed",
+        "value": 3
+      },
+      "conntrack_utilization_pct": {
+        "state": "observed",
+        "value": 1.5
+      },
+      "configured_dns_count": {
+        "state": "observed",
+        "value": 2
+      }
+    }
+  },
+  "telemetry": {
+    "sample_window_ms": 200,
+    "psi": {
+      "cpu_some": {
+        "state": "observed",
+        "value": {
+          "avg10": 0.72,
+          "avg60": 0.6,
+          "avg300": 0.48,
+          "total_us": 250000,
+          "window_stall_pct": 0.78
+        }
+      },
+      "mem_some": {
+        "state": "observed",
+        "value": {
+          "avg10": 0.0,
+          "avg60": 0.0,
+          "avg300": 0.0,
+          "total_us": 0,
+          "window_stall_pct": 0.0
+        }
+      },
+      "mem_full": {
+        "state": "observed",
+        "value": {
+          "avg10": 0.0,
+          "avg60": 0.0,
+          "avg300": 0.0,
+          "total_us": 0,
+          "window_stall_pct": 0.0
+        }
+      },
+      "io_some": {
+        "state": "observed",
+        "value": {
+          "avg10": 0.4,
+          "avg60": 0.3,
+          "avg300": 0.2,
+          "total_us": 90000,
+          "window_stall_pct": 0.3
+        }
+      },
+      "io_full": {
+        "state": "observed",
+        "value": {
+          "avg10": 0.4,
+          "avg60": 0.3,
+          "avg300": 0.2,
+          "total_us": 90000,
+          "window_stall_pct": 0.3
+        }
+      }
+    },
+    "cgroup": {
+      "cgroup_path": "/",
+      "cpu_quota_cores": {
+        "state": "observed",
+        "value": null
+      },
+      "cpu_nr_periods": {
+        "state": "observed",
+        "value": 1000
+      },
+      "cpu_nr_throttled": {
+        "state": "observed",
+        "value": 0
+      },
+      "cpu_throttled_pct": {
+        "state": "observed",
+        "value": 0.0
+      },
+      "memory_max_bytes": {
+        "state": "observed",
+        "value": null
+      },
+      "memory_high_events_local": {
+        "state": "observed",
+        "value": 0
+      },
+      "memory_oom_kill_local": {
+        "state": "observed",
+        "value": 0
+      }
+    },
+    "balloon": {
+      "virtio_balloon_driver_present": false,
+      "balloon_inflate_pages": {
+        "state": "unsupported",
+        "reason": "virtio_balloon absent"
+      },
+      "balloon_deflate_pages": {
+        "state": "unsupported",
+        "reason": "virtio_balloon absent"
+      },
+      "net_ballooned_mib": {
+        "state": "unsupported",
+        "reason": "virtio_balloon absent"
+      },
+      "pgmajfault": {
+        "state": "observed",
+        "value": 20
+      },
+      "allocstall_total": {
+        "state": "observed",
+        "value": 0
+      },
+      "oom_kill_host": {
+        "state": "observed",
+        "value": 0
+      }
+    },
+    "cpu_thermal": {
+      "loadavg_1m": {
+        "state": "observed",
+        "value": 0.45
+      },
+      "loadavg_5m": {
+        "state": "observed",
+        "value": 0.4
+      },
+      "loadavg_15m": {
+        "state": "observed",
+        "value": 0.35
+      },
+      "cpu_busy_pct": {
+        "state": "observed",
+        "value": 14.0
+      },
+      "cpu_iowait_pct": {
+        "state": "observed",
+        "value": 0.4
+      },
+      "cpu_steal_pct": {
+        "state": "observed",
+        "value": 1.2
+      },
+      "freq_ratio_pct": {
+        "state": "unsupported",
+        "reason": "guest"
+      },
+      "thermal_throttle_events": {
+        "state": "unsupported",
+        "reason": "guest"
+      }
+    },
+    "primary_disk": null
+  },
+  "benchmarks": {
+    "tx_storage": {
+      "fdatasync_4k": {
+        "samples": 48,
+        "p50_us": 1470,
+        "p95_us": 3150,
+        "p99_us": 4200,
+        "max_us": 5250,
+        "mean_us": 2310
+      },
+      "sync_writes_per_sec": 529.1,
+      "rand_read_4k_qd1": {
+        "samples": 48,
+        "p50_us": 90,
+        "p95_us": 210,
+        "p99_us": 420,
+        "max_us": 525,
+        "mean_us": 150
+      },
+      "read_io_mode": {
+        "mode": "o_direct"
+      }
+    },
+    "sustained_burst": {
+      "disk_burst_mib_s": 780.0,
+      "disk_sustained_mib_s": 717.6,
+      "disk_retention_ratio": 0.92,
+      "cpu_burst_mops_s": 240.0,
+      "cpu_sustained_mops_s": 220.8,
+      "cpu_retention_ratio": 0.92
+    },
+    "sched_jitter": {
+      "concurrency_threads": 2,
+      "single_thread_jitter": {
+        "samples": 48,
+        "p50_us": 55,
+        "p95_us": 120,
+        "p99_us": 210,
+        "max_us": 262,
+        "mean_us": 87
+      },
+      "multi_thread_jitter": {
+        "samples": 48,
+        "p50_us": 126,
+        "p95_us": 294,
+        "p99_us": 420,
+        "max_us": 525,
+        "mean_us": 210
+      },
+      "observed_steal_pct": 1.2,
+      "cgroup_throttled_delta": 0
+    },
+    "media": {
+      "hw_accel_available": false,
+      "hw_accel_summary": "none (CPU software transcode only)",
+      "audio_aac_realtime_x": 16.5,
+      "video_1080p_sw_fps_est": 5.8,
+      "tier": "direct_play_and_audio_transcode_only"
+    },
+    "net_path": {
+      "offline_mode": true,
+      "dns_resolve_us": null,
+      "targets": []
+    },
+    "receipt": {
+      "wall_time_ms": 620,
+      "temp_disk_bytes_written": 5324800,
+      "temp_files_unlinked": true,
+      "outbound_net_bytes_est": 0,
+      "peak_rss_kib": 14200,
+      "inbound_ports_opened": 0,
+      "circuit_breaker_tripped": null
+    }
+  },
+  "findings": []
+}

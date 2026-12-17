@@ -1,0 +1,28 @@
+[Unit]
+Description=Baric Unprivileged VPS Pressure & Heartbeat Daemon (Zero-Shell)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/baric watch
+Restart=on-failure
+RestartSec=15s
+
+# Hardened Zero-Privilege Security Posture (Anti-C2 / Anti-RCE Guarantee)
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+IPAddressAllow=any
+
+[Install]
+WantedBy=multi-user.target

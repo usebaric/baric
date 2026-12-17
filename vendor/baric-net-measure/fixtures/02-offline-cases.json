@@ -1,0 +1,339 @@
+{
+  "format": "baric.net.offline-examples.draft.1",
+  "purpose": "Conformance examples for discussion, not a frozen wire format or a set of live test instructions.",
+  "requires_network": false,
+  "inputs": "The published plan arithmetic is derived from source. All other observations and identities are synthetic.",
+  "conventions": {
+    "byte_unit": "B",
+    "time_unit": "ms",
+    "rates": "decimal Mbps",
+    "null_result": "no defensible value; inspect the reason or missing evidence",
+    "plan_tuple": ["body_bytes_per_transfer", "transfer_count"],
+    "timing": "Elapsed times are monotonic offsets on one clock. Warm-ups are paid for but not credited.",
+    "strict_windows": "Credit each unique, measured, complete transfer contained in the window only if the relevant receiver length and expected digest both match. Suppress the strict result for an incomplete required set. The credited subtotal remains diagnostic.",
+    "scope": "Unless overridden, window examples assume stable path, authorized synthetic fixture, expected HTTP status and identity encoding. Digest states represent comparison to an independently known expected digest, not a digest supplied by the response itself.",
+    "latency": "Linear interpolation at (n-1)*p; adjacent scheduled valid pairs for variation; never bridge an absent slot. Tail examples verify arithmetic only, not reporting eligibility.",
+    "service": "Inputs are minimized parser or fact examples. Missing browser evidence is not a playback failure."
+  },
+  "published_plan_arithmetic_not_defaults_for_baric": [
+    {
+      "subject": "cloudflare.network_quality",
+      "implementation": "@cloudflare/speedtest 1.17.0",
+      "down": [[100000, 1], [100000, 9], [1000000, 8], [10000000, 6], [25000000, 4], [100000000, 3], [250000000, 2]],
+      "up": [[100000, 8], [1000000, 6], [10000000, 4], [25000000, 4], [50000000, 3]],
+      "expected_if_all_listed_bulk_requests_run": {"requests": 58, "down_B": 969000000, "up_B": 296800000, "sum_B": 1265800000}
+    },
+    {
+      "subject": "fastly.howfastly",
+      "implementation": "HowFastly 29f30ed9",
+      "down": [[100000, 8], [1000000, 8], [10000000, 6], [25000000, 4], [100000000, 2]],
+      "up": [[100000, 8], [1000000, 8], [10000000, 6], [25000000, 4], [50000000, 2]],
+      "expected_if_all_listed_bulk_requests_run": {"requests": 56, "down_B": 368800000, "up_B": 268800000, "sum_B": 637600000}
+    }
+  ],
+  "budget_cases": [
+    {
+      "id": "preview-sizes-not-a-world-tour",
+      "per_cell": [[1048576, 1], [10485760, 1]],
+      "targets": 2,
+      "families": 2,
+      "windows": 2,
+      "expect": {"cells": 8, "requests": 16, "body_B": 92274688}
+    },
+    {
+      "id": "owned-pilot-with-metadata-verification",
+      "parts": {"warmup": [1048576, 2], "measured": [4194304, 6], "probe": [1024, 24], "metadata": [0, 4], "cleanup": [0, 4]},
+      "body_cap_B": 33554432,
+      "call_cap": 40,
+      "expect": {"requests": 40, "body_B": 27287552, "remaining_body_B": 6266880, "remaining_calls": 0, "wire_cost": null}
+    },
+    {
+      "id": "readback-cannot-be-added-for-free",
+      "already_planned_B": 27287552,
+      "already_planned_calls": 40,
+      "additional_readback": [[1048576, 1], [4194304, 3]],
+      "body_cap_B": 33554432,
+      "call_cap": 40,
+      "expect": {"requests": 44, "body_B": 40919040, "dispatch": false, "reasons": ["byte_cap", "call_cap"]}
+    },
+    {
+      "id": "inflight-reservation",
+      "body_cap_B": 10485760,
+      "settled_B": 7340032,
+      "reserved_inflight_B": 2097152,
+      "next_B": 2097152,
+      "expect": {"exposure_if_dispatched_B": 11534336, "dispatch": false, "reason": "byte_cap"}
+    },
+    {
+      "id": "wall-deadline-includes-failures",
+      "deadline_ms": 4000,
+      "successful_request_ms": 300,
+      "failed_request_ms": 3600,
+      "other_elapsed_ms": 150,
+      "expect": {"elapsed_ms": 4050, "dispatch": false, "reason": "wall_deadline"}
+    }
+  ],
+  "target_cases": [
+    {"id": "network-quality-issuance", "subject": "cloudflare.network_quality", "api_stage": "issuance", "http_status": 429, "expect": {"measurement_attempted": false, "mbps": null, "reason": "issuance_rate_limited"}},
+    {"id": "network-quality-expiry", "subject": "cloudflare.network_quality", "api_stage": "measurement", "direction": "up", "http_status": 408, "expect": {"verified_mbps": null, "credit_B": 0, "reason": "upload_expiry_grace_exceeded"}},
+    {
+      "id": "ovh-historical-name",
+      "subject": "ovhcloud.proof",
+      "object": "10Mb.dat",
+      "expect": {"published_B": 10485760, "verified_B": null, "reason": "directory_only"}
+    },
+    {
+      "id": "leaseweb-label-is-not-a-byte-counter",
+      "subject": "leaseweb.speedtest",
+      "object": "10mb.bin",
+      "expect": {"verified_B": null, "reason": "directory_only"}
+    },
+    {
+      "id": "requested-range-ignored",
+      "requested_range_inclusive": [0, 1023],
+      "status": 200,
+      "declared_B": 10485760,
+      "expect": {"continue_bulk_read": false, "credit_B": 0, "reason": "range_ignored"}
+    },
+    {
+      "id": "partial-content-wrong-offset",
+      "requested_range_inclusive": [0, 1023],
+      "status": 206,
+      "received_range_inclusive": [1024, 2047],
+      "read_B": 1024,
+      "expect": {"credit_B": 0, "reason": "range_mismatch"}
+    },
+    {
+      "id": "same-area-unlike-methods",
+      "left": {"area": "Singapore", "scheme": "https", "family": "ipv4", "expected_B": 10485760},
+      "right": {"area": "Singapore", "scheme": "http", "family": "ipv4", "expected_B": null},
+      "expect": {"paired": false, "keep_individual_rows": true, "reasons": ["scheme_mismatch", "size_unverified"]}
+    },
+    {
+      "id": "edge-moved",
+      "requested_comparison": "same_pop",
+      "earlier_pop": "edge-A",
+      "later_pop": "edge-B",
+      "expect": {"paired": false, "keep_individual_rows": true, "reason": "serving_site_changed"}
+    },
+    {
+      "id": "ipv6-request-fell-back",
+      "requested_family": "ipv6",
+      "observed_family": "ipv4",
+      "http_status": 200,
+      "expect": {"ipv6_success": null, "reason": "family_mismatch"}
+    },
+    {
+      "id": "h3-probe-is-not-h3-delivery",
+      "preference": "auto",
+      "h3_attempt": "timeout",
+      "negotiated": "h2",
+      "http_status": 200,
+      "expect": {"observed_http": "h2", "credit_h3": false}
+    },
+    {
+      "id": "operator-approval-missing",
+      "published": true,
+      "user_opt_in": true,
+      "commercial_automation_rights": "unknown",
+      "expect": {"execution": "not_run", "requests": 0, "reason": "permission_unverified"}
+    },
+    {
+      "id": "network-quality-budget",
+      "subject": "cloudflare.network_quality",
+      "api_stage": "measurement",
+      "http_status": 429,
+      "expect": {"mbps": null, "reason": "measurement_quota", "anonymous_fallback": false}
+    }
+  ],
+  "transfer_cases": [
+    {
+      "id": "length-only-is-useful",
+      "direction": "down",
+      "status": 200,
+      "complete": true,
+      "expected_B": 1048576,
+      "read_B": 1048576,
+      "digest": "unavailable",
+      "whole_call_ms": 250,
+      "expect": {"length_checked_call_mbps": 33.554432, "verified_mbps": null, "reason": "no_independent_digest"}
+    },
+    {
+      "id": "short-200",
+      "direction": "down",
+      "status": 200,
+      "complete": false,
+      "expected_B": 1048576,
+      "read_B": 524288,
+      "expect": {"observed_B": 524288, "credit_B": 0, "verified_mbps": null, "reason": "short_body"}
+    },
+    {
+      "id": "equal-length-corrupted",
+      "direction": "down",
+      "status": 200,
+      "complete": true,
+      "expected_B": 1048576,
+      "read_B": 1048576,
+      "digest": "mismatch",
+      "expect": {"credit_B": 0, "verified_mbps": null, "reason": "integrity_failed"}
+    },
+    {
+      "id": "client-write-only",
+      "direction": "up",
+      "status": 200,
+      "sent_B": 4194304,
+      "receipt": null,
+      "expect": {"proof": "client_sent", "verified_mbps": null, "reason": "missing_receiver_evidence"}
+    },
+    {
+      "id": "receiver-reports-less",
+      "direction": "up",
+      "status": 200,
+      "sent_B": 4194304,
+      "receipt": {"same_transfer": true, "received_B": 3145728, "digest": "unavailable"},
+      "expect": {"credit_B": 0, "verified_mbps": null, "reason": "receiver_length_mismatch"}
+    },
+    {
+      "id": "receiver-length-only",
+      "direction": "up",
+      "status": 200,
+      "sent_B": 4194304,
+      "receipt": {"same_transfer": true, "received_B": 4194304, "digest": "unavailable"},
+      "expect": {"proof": "receiver_length_matched", "verified_mbps": null, "reason": "missing_receiver_digest"}
+    },
+    {
+      "id": "stale-receipt",
+      "direction": "up",
+      "status": 200,
+      "sent_B": 4194304,
+      "receipt": {"same_transfer": false, "received_B": 4194304, "digest": "match"},
+      "expect": {"credit_B": 0, "verified_mbps": null, "reason": "receipt_binding_mismatch"}
+    },
+    {
+      "id": "bound-upload-receipt",
+      "direction": "up",
+      "status": 200,
+      "sent_B": 4194304,
+      "receipt": {"same_transfer": true, "received_B": 4194304, "digest": "match"},
+      "window_ms": 500,
+      "expect": {"proof": "receiver_integrity_verified", "credit_B": 4194304, "verified_mbps": 67.108864}
+    }
+  ],
+  "window_cases": [
+    {"id": "same-scope-pair", "reference": {"binding": "scope-A", "mbps": 80}, "candidate": {"binding": "scope-A", "mbps": 100}, "expect": {"paired": true, "candidate_over_reference": 1.25}},
+    {"id": "failed-member-of-pair", "reference": {"binding": "scope-A", "mbps": 80}, "candidate": {"binding": "scope-A", "outcome": "timeout"}, "expect": {"paired": false, "candidate_over_reference": null, "keep_reference": true, "reason": "candidate_failed"}},
+    {"id": "binding-changed-mid-window", "binding_start": "scope-A", "binding_end": "scope-B", "otherwise_verified_B": 500000, "elapsed_ms": 1000, "expect": {"verified_mbps": null, "reason": "binding_changed", "preserve_receipt": true}},
+    {"id": "masked-telemetry", "cpu_usage_start_us": null, "cpu_usage_end_us": null, "visibility": "masked", "expect": {"cpu_delta_us": null, "state": "unknown", "reason": "masked"}},
+    {
+      "id": "concurrent-calls-one-clock",
+      "direction": "down",
+      "window_ms": [0, 2000],
+      "transfers": [
+        {"id": "w", "phase": "warmup", "start_ms": -400, "end_ms": -100, "expected_B": 100000, "read_B": 100000, "complete": true, "digest": "match"},
+        {"id": "a", "phase": "measured", "start_ms": 0, "end_ms": 2000, "expected_B": 500000, "read_B": 500000, "complete": true, "digest": "match"},
+        {"id": "b", "phase": "measured", "start_ms": 0, "end_ms": 2000, "expected_B": 500000, "read_B": 500000, "complete": true, "digest": "match"}
+      ],
+      "expect": {"all_observed_B": 1100000, "credit_B": 1000000, "elapsed_ms": 2000, "verified_mbps": 4}
+    },
+    {
+      "id": "partial-and-late",
+      "direction": "down",
+      "window_ms": [0, 2000],
+      "transfers": [
+        {"id": "a", "phase": "measured", "start_ms": 0, "end_ms": 700, "expected_B": 500000, "read_B": 500000, "complete": true, "digest": "match"},
+        {"id": "b", "phase": "measured", "start_ms": 800, "end_ms": 1600, "expected_B": 500000, "read_B": 100000, "complete": false, "digest": "unavailable"},
+        {"id": "c", "phase": "measured", "start_ms": 1700, "end_ms": 2200, "expected_B": 500000, "read_B": 500000, "complete": true, "digest": "match"}
+      ],
+      "expect": {"all_observed_B": 1100000, "credit_B": 500000, "elapsed_ms": 2000, "verified_mbps": null, "excluded": {"b": "short_body", "c": "finished_after_window"}}
+    },
+    {
+      "id": "zero-duration",
+      "window_ms": [2000, 2000],
+      "expect": {"verified_mbps": null, "reason": "invalid_window"}
+    },
+    {
+      "id": "not-duplex",
+      "up_request_ms": [0, 2000],
+      "down_request_ms": [100, 1800],
+      "up_progress_ms": [[0, 300]],
+      "down_progress_ms": [[400, 1700]],
+      "expect": {"concurrent_requests": true, "observed_payload_overlap_ms": 0, "duplex_proven": false}
+    },
+    {
+      "id": "undefined-comparison",
+      "baseline": 0,
+      "candidate": 4,
+      "expect": {"ratio": null, "reason": "zero_denominator"}
+    },
+    {
+      "id": "counter-reset",
+      "cpu_usage_start_us": 800000,
+      "cpu_usage_end_us": 120000,
+      "expect": {"cpu_delta_us": null, "reason": "counter_reset_or_scope_changed"}
+    }
+  ],
+  "latency_cases": [
+    {
+      "id": "time-order-not-sorted-order",
+      "scheduled_samples_ms": [10, 13, 12, 17, 18],
+      "expect": {"p50_ms": 13, "interpolated_p95_ms": 17.8, "adjacent_pairs": 4, "variation_ms": 2.5, "publish_tail_claim": false}
+    },
+    {
+      "id": "no-bridge-across-missed-slot",
+      "scheduled_samples_ms": [10, null, 40, 42],
+      "expect": {"adjacent_pairs": 1, "variation_ms": 2, "publish_tail_claim": false}
+    },
+    {
+      "id": "one-sample-is-not-zero-jitter",
+      "scheduled_samples_ms": [11],
+      "expect": {"adjacent_pairs": 0, "variation_ms": null, "publish_tail_claim": false}
+    },
+    {
+      "id": "loaded-coverage",
+      "progress_intervals_ms": [[200, 1350]],
+      "slots": [
+        {"scheduled": 0, "start": 0, "end": 12, "outcome": "completed"},
+        {"scheduled": 250, "start": 250, "end": 272, "outcome": "completed"},
+        {"scheduled": 500, "start": 500, "end": 532, "outcome": "completed"},
+        {"scheduled": 750, "start": 750, "end": 810, "outcome": "completed"},
+        {"scheduled": 1000, "outcome": "dropped"},
+        {"scheduled": 1250, "start": 1250, "end": 1283, "outcome": "completed"},
+        {"scheduled": 1500, "start": 1500, "end": 1560, "outcome": "failed"},
+        {"scheduled": 1750, "start": 1750, "end": 1764, "outcome": "completed"}
+      ],
+      "expect": {"scheduled": 8, "dropped": 1, "failed": 1, "completed_outside_load": 2, "eligible": 4, "eligible_ms": [22, 32, 60, 33], "compare_loaded_p95": false}
+    }
+  ],
+  "service_cases": [
+    {"id": "inactive-consent-copy", "method": "youtube.watch_page.v1", "input": {"http": 200, "page_state": "OK", "dormant_consent_text": true, "active_interstitial": false}, "expect": {"precheck": "ok", "consent_wall": "not_established", "embed_start": "unknown"}},
+    {"id": "active-consent-redirect", "method": "youtube.watch_page.v1", "input": {"http": 302, "recognized_destination": "consent_interstitial"}, "expect": {"consent_wall": "observed", "embed_start": "unknown"}},
+    {"id": "ambiguous-html-refusal", "method": "youtube.player.v1", "input": {"http": 403, "media_type": "text/html", "explicit_bot_signal": false}, "expect": {"http_refusal": true, "cause": "unknown", "rate_limited": "not_established"}},
+    {"id": "no-response", "method": "youtube.player.v1", "input": {"http": null, "stage": "tls", "outcome": "timeout"}, "expect": {"reason": "transport_timeout", "embed_start": "unknown", "service_refusal": "not_established"}},
+    {"id": "autoplay-policy", "method": "youtube.embed_start.v1", "input": {"event": "onAutoplayBlocked", "user_click": false}, "expect": {"reason": "browser_policy", "embed_start_on_vps": "unknown"}},
+    {"id": "html-not-a-listing", "method": "reddit.public_listing.v1", "input": {"http": 200, "media_type": "text/html", "coverage": "complete"}, "expect": {"recognized_listing": false, "nonempty_listing": "unknown", "reason": "unexpected_representation"}},
+    {"id": "player-is-not-playback", "method": "youtube.player.v1", "input": {"http": 200, "coverage": "complete", "player": "OK"}, "expect": {"precheck": "ok", "embed_start": "unknown"}},
+    {"id": "offline-is-not-playable", "method": "youtube.player.v1", "input": {"http": 200, "coverage": "complete", "player": "LIVE_STREAM_OFFLINE"}, "expect": {"precheck": "offline", "embed_start": "unknown"}},
+    {"id": "login-only", "method": "youtube.player.v1", "input": {"player": "LOGIN_REQUIRED", "explicit_bot_signal": false}, "expect": {"login_required": true, "bot_challenge": "not_established"}},
+    {"id": "explicit-challenge", "method": "youtube.player.v1", "input": {"player": "LOGIN_REQUIRED", "explicit_bot_signal": true}, "expect": {"login_required": true, "bot_challenge": "observed", "cause": "unknown"}},
+    {"id": "limited-without-body", "method": "youtube.player.v1", "input": {"http": 429, "coverage": "skipped"}, "expect": {"rate_limited": true, "embed_start": "unknown"}},
+    {"id": "missing-in-prefix", "method": "youtube.player.v1", "input": {"http": 200, "coverage": "prefix_only", "player": null}, "expect": {"reason": "incomplete_input", "embed_start": "unknown"}},
+    {"id": "missing-in-complete-response", "method": "youtube.player.v1", "input": {"http": 200, "coverage": "complete", "recognized_json": false}, "expect": {"reason": "unexpected_schema", "embed_start": "unknown"}},
+    {"id": "embed-forbidden", "method": "youtube.embed_start.v1", "input": {"player_error": 101}, "expect": {"reason": "video_embed_restricted", "vps_capability": "unknown"}},
+    {"id": "browser-wrong-path", "method": "youtube.embed_start.v1", "input": {"user_click": true, "content_progress": true, "path": "other"}, "expect": {"embed_start_on_vps": "unknown", "reason": "browser_path_unattributed"}},
+    {"id": "attributed-content", "method": "youtube.embed_start.v1", "input": {"eligible_fixture": true, "visible": true, "user_click": true, "path": "player_and_media_bound", "state": "playing", "content_progress": true, "seek": false, "ad": false}, "expect": {"embed_start_on_vps": "observed", "sustained_playback": "unknown"}},
+    {"id": "community-metadata", "method": "reddit.anonymous_json.v1", "input": {"http": 200, "json": {"kind": "t5", "data": {}}}, "expect": {"recognized_metadata": true, "nonempty_listing": "unknown"}},
+    {"id": "empty-listing", "method": "reddit.public_listing.v1", "input": {"http": 200, "json": {"kind": "Listing", "data": {"children": []}}}, "expect": {"recognized_listing": true, "nonempty_listing": false, "network_refusal": "not_established"}},
+    {"id": "nonempty-listing", "method": "reddit.public_listing.v1", "input": {"http": 200, "json": {"kind": "Listing", "data": {"children": [{"kind": "t3", "data": {}}]}}}, "expect": {"recognized_listing": true, "nonempty_listing": true}},
+    {"id": "auth-gate-not-eligibility", "method": "api.auth_precheck.v1", "input": {"http": 403, "provider_fact": "authentication_required"}, "expect": {"http_reached": true, "account_eligibility": "unknown", "successful_workload": "unknown"}},
+    {"id": "feature-disabled", "method": "youtube.player.v1", "input": {"execution": "not_run", "reason": "disabled"}, "expect": {"requests": 0, "service_capability": "unknown"}}
+  ],
+  "calibration_example": {
+    "attempts": 10,
+    "unjudgeable": 2,
+    "true_positive": 3,
+    "false_positive": 1,
+    "false_negative": 2,
+    "true_negative": 2,
+    "expect": {"judgeable_fraction": 0.8, "precision": 0.75, "recall": 0.6}
+  }
+}

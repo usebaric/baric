@@ -1,0 +1,104 @@
+schema_version = "archetypes.v1"
+
+[[archetypes]]
+archetype = "lightweight_edge_proxy"
+title = "Lightweight Edge, Reverse Proxy, DNS & VPN"
+summary = "Low-memory network daemons (Caddy, Traefik, WireGuard, Headscale, AdGuard Home)."
+primary_bottleneck = "Network RTT jitter, conntrack table saturation, and AES-NI/ChaCha20 crypto path"
+max_fdatasync_p99_ms = 60.0
+max_cpu_steal_pct = 22.0
+max_sched_jitter_p99_us = 4000
+min_sustained_retention_ratio = 0.60
+
+[[archetypes]]
+archetype = "password_and_identity"
+title = "Password Vaults & Self-Hosted SSO / OIDC"
+summary = "Authentication critical path (Vaultwarden, Pocket ID, Authelia, Authentik)."
+primary_bottleneck = "Transactional SQLite/Postgres WAL fsync integrity and Argon2id login CPU spikes"
+max_fdatasync_p99_ms = 25.0
+max_cpu_steal_pct = 18.0
+max_sched_jitter_p99_us = 3500
+min_sustained_retention_ratio = 0.65
+
+[[archetypes]]
+archetype = "media_streaming_audio_direct"
+title = "Media Streaming (Direct Play, Music & Audiobooks)"
+summary = "Direct-stream video and AAC/Opus audio soft-transcoding (Jellyfin Direct/Audio, Navidrome, Audiobookshelf)."
+primary_bottleneck = "Sustained outbound TCP BBR throughput and single-core audio AAC DSP encode multiplier"
+max_fdatasync_p99_ms = 35.0
+max_cpu_steal_pct = 20.0
+max_sched_jitter_p99_us = 5000
+min_sustained_retention_ratio = 0.70
+min_audio_aac_realtime_x = 4.0
+
+[[archetypes]]
+archetype = "media_transcode_video"
+title = "Real-Time 1080p/4K Video Transcoding & NVR"
+summary = "Compute-heavy video transcode and object detection (Jellyfin Video, Plex, Emby, Frigate NVR)."
+primary_bottleneck = "/dev/dri VAAPI/QSV/NVENC passthrough or high multi-core sustained software encode FPS"
+max_fdatasync_p99_ms = 30.0
+max_cpu_steal_pct = 12.0
+max_sched_jitter_p99_us = 2500
+min_sustained_retention_ratio = 0.80
+min_audio_aac_realtime_x = 8.0
+min_video_1080p_sw_fps = 28.0
+
+[[archetypes]]
+archetype = "photo_ai_indexing"
+title = "Photo Libraries & CLIP/Facial ML Indexing"
+summary = "Thumbnail bursts, Postgres metadata WAL, and ONNX CLIP/facial inference (Immich, PhotoPrism)."
+primary_bottleneck = "AVX2 ONNX burst RAM spikes during mobile photo upload + Postgres 4K fdatasync latency"
+max_fdatasync_p99_ms = 18.0
+max_cpu_steal_pct = 15.0
+max_sched_jitter_p99_us = 3000
+min_sustained_retention_ratio = 0.72
+
+[[archetypes]]
+archetype = "sync_docs_knowledge"
+title = "File Sync, OCR Document Archives & Team Knowledge"
+summary = "Personal cloud sync, PDF OCR pipelines, and collaborative workspaces (Nextcloud, Seafile, Paperless-ngx, Outline)."
+primary_bottleneck = "Mixed 4K metadata I/O, Tesseract/Ghostscript burst RAM, and sustained disk write retention"
+max_fdatasync_p99_ms = 22.0
+max_cpu_steal_pct = 18.0
+max_sched_jitter_p99_us = 4000
+min_sustained_retention_ratio = 0.70
+
+[[archetypes]]
+archetype = "git_ci_devtools"
+title = "Self-Hosted Git Forges & CI/CD Build Runners"
+summary = "Git object packfiles and ephemeral build containers (Forgejo, Gitea, Woodpecker CI, GitLab CE)."
+primary_bottleneck = "Burst-to-sustained CPU/disk retention during git gc and container image builds"
+max_fdatasync_p99_ms = 20.0
+max_cpu_steal_pct = 15.0
+max_sched_jitter_p99_us = 3000
+min_sustained_retention_ratio = 0.75
+
+[[archetypes]]
+archetype = "database_cache_search"
+title = "Transactional Databases, OLAP & Vector/Full-Text Search"
+summary = "Stateful data engines (PostgreSQL, ClickHouse, Valkey/Redis, MariaDB, Meilisearch)."
+primary_bottleneck = "Strict 4K fdatasync p99 tail latency, local POSIX filesystem locks, and zero balloon squeeze"
+max_fdatasync_p99_ms = 12.0
+max_cpu_steal_pct = 12.0
+max_sched_jitter_p99_us = 2000
+min_sustained_retention_ratio = 0.78
+
+[[archetypes]]
+archetype = "automation_iot_feeds"
+title = "Workflow Automation, Smart Home, RSS & Uptime Hubs"
+summary = "Always-on event loops and periodic pollers (Home Assistant, n8n, FreshRSS, Miniflux, Uptime Kuma, Beszel Hub)."
+primary_bottleneck = "SQLite heartbeat compaction I/O and predictable timer wakeup scheduling"
+max_fdatasync_p99_ms = 28.0
+max_cpu_steal_pct = 20.0
+max_sched_jitter_p99_us = 4000
+min_sustained_retention_ratio = 0.65
+
+[[archetypes]]
+archetype = "coding_agent_sandbox"
+title = "AI Coding Agent Devboxes & Self-Hosted PaaS Controllers"
+summary = "Interactive multi-process compiler/LSP/Docker sandboxes (Claude Code / Codex Devbox, Coolify)."
+primary_bottleneck = "Multi-thread scheduling wakeup jitter, cgroup CPU/RAM ceilings, and fast 4K random read IOPS"
+max_fdatasync_p99_ms = 15.0
+max_cpu_steal_pct = 10.0
+max_sched_jitter_p99_us = 2200
+min_sustained_retention_ratio = 0.78

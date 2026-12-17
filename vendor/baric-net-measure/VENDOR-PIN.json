@@ -1,0 +1,10 @@
+{
+  "crate": "baric-net-measure",
+  "version": "0.1.0-alpha.8",
+  "git_tag": "v0.1.0-alpha.8",
+  "commit_sha": "23ff3479a15efb8ce523094aa26c17e79bcec668",
+  "source_tarball_sha256": "6d8c699fe26070b6b51594628948b46e39cda54031dea418bc103573de2728aa",
+  "offline_conformance_sha256": "aaf500caa32a1b7ec4a9c6d703057a72d1bd614b702fa6e98fd0eb668bbb295a",
+  "license": "Apache-2.0",
+  "rust_version": "1.100.1"
+}

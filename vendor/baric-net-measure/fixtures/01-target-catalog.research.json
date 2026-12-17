@@ -1,0 +1,185 @@
+{
+  "format": "baric.net.research-catalog.draft.1",
+  "as_of": "2026-12-14",
+  "purpose": "Source review and offline planning. Not a runtime configuration, access grant, availability check or list to probe.",
+  "live_execution": false,
+  "review_policy": {
+    "unspecified_is_unknown": true,
+    "published_does_not_mean_qualified": true,
+    "unknown_permission_means_do_not_dispatch": true,
+    "new_sites_require_new_review": true,
+    "never_infer_capabilities_by_hostname_pattern": true,
+    "separate_checks_before_use": [
+      "operator_terms_and_allowed_purpose",
+      "commercial_and_automation_rights",
+      "user_consent_and_data_disclosure",
+      "actual_address_family_and_destination",
+      "tls_protocol_and_redirect_policy",
+      "object_identity_encoding_length_and_integrity",
+      "receiver_evidence_for_upload",
+      "per_request_per_run_and_aggregate_limits",
+      "cost_retention_cleanup_and_review_expiry"
+    ]
+  },
+  "units": {
+    "B": "byte",
+    "MB": 1000000,
+    "MiB": 1048576,
+    "GiB": 1073741824,
+    "Mbps": "1000000 bits per second",
+    "site_link_gbps": "shared advertised link, never guaranteed to an individual measurement"
+  },
+  "subjects": [
+    {
+      "id": "ovhcloud.proof",
+      "role": "fixed_region_download_reference",
+      "placement": "operator_published_site",
+      "live_execution": false,
+      "rights_for_baric_automation": "unverified",
+      "sources": [
+        "https://proof.ovh.net/",
+        "https://proof.ovh.net/files/",
+        "https://was1-vin.speedtest.network.ovh.net/files",
+        "https://docs.ovhcloud.com/en/guides/network/network-tools"
+      ],
+      "published_facilities": ["https_static_download", "separate_iperf3_service"],
+      "not_established": ["http_upload_sink", "trusted_file_digests", "range_per_object", "current_health", "family_per_site"],
+      "site_labels": [
+        {"id": "lil1-rbx", "area": "Roubaix", "site_link_gbps": 20},
+        {"id": "lon1-eri", "area": "Erith", "site_link_gbps": 5},
+        {"id": "lil2-gra", "area": "Gravelines", "site_link_gbps": 4},
+        {"id": "sxb1-sbg", "area": "Strasbourg", "site_link_gbps": 4},
+        {"id": "par3-cch", "area": "Paris", "site_link_gbps": 2},
+        {"id": "par3-ieb", "area": "Paris", "site_link_gbps": 2},
+        {"id": "par3-mr9", "area": "Paris", "site_link_gbps": 2},
+        {"id": "was1-vin", "area": "Vint Hill", "site_link_gbps": 4},
+        {"id": "pdx1-hil", "area": "Hillsboro", "site_link_gbps": 4},
+        {"id": "ymq1-bhs", "area": "Beauharnois", "site_link_gbps": 4},
+        {"id": "sin1-sgp", "area": "Singapore", "site_link_gbps": 1},
+        {"id": "syd1-sy2", "area": "Sydney", "site_link_gbps": 1},
+        {"id": "bom1-ynm1", "area": "Mumbai", "site_link_gbps": 1}
+      ],
+      "directory_objects": [
+        {"name": "1Mb.dat", "published_bytes": 1048576},
+        {"name": "10Mb.dat", "published_bytes": 10485760},
+        {"name": "100Mb.dat", "published_bytes": 104857600},
+        {"name": "1Gb.dat", "published_bytes": 1073741824},
+        {"name": "10Gb.dat", "published_bytes": 10737418240}
+      ],
+      "proof_ceiling_from_directory_alone": "published_size_only",
+      "special_caution": "An IPv4-specific entry is not proof of symmetric IPv6 availability. The file names retain historical spelling; count bytes."
+    },
+    {
+      "id": "leaseweb.speedtest",
+      "role": "other_operator_regional_control",
+      "placement": "operator_published_site",
+      "live_execution": false,
+      "rights_for_baric_automation": "unverified",
+      "sources": [
+        "https://kb.leaseweb.com/kb/network/network-link-speeds/",
+        "https://www.leaseweb.com/en/why-leaseweb/platform/network",
+        "https://kb.leaseweb.com/kb/network-services/network-ip-performance-measurements/"
+      ],
+      "published_facilities": ["http_file_links", "separate_iperf3_service"],
+      "not_established": ["https_per_site", "exact_file_bytes", "trusted_file_digests", "range_per_object", "current_health", "family_per_site"],
+      "site_labels": [
+        {"id": "ams1.nl", "area": "Amsterdam"},
+        {"id": "ams2.nl", "area": "Amsterdam"},
+        {"id": "fra1.de", "area": "Frankfurt"},
+        {"id": "lon1.uk", "area": "London"},
+        {"id": "lon12.uk", "area": "London"},
+        {"id": "wdc2.us", "area": "Washington DC"},
+        {"id": "nyc1.us", "area": "New York"},
+        {"id": "mtl2.ca", "area": "Montreal"},
+        {"id": "sea11.us", "area": "Seattle"},
+        {"id": "sfo12.us", "area": "San Francisco Bay Area"},
+        {"id": "lax12.us", "area": "Los Angeles"},
+        {"id": "phx1.us", "area": "Phoenix"},
+        {"id": "dal13.us", "area": "Dallas"},
+        {"id": "chi11.us", "area": "Chicago"},
+        {"id": "mia11.us", "area": "Miami"},
+        {"id": "hkg12.hk", "area": "Hong Kong", "directory_labels": ["HGK-12", "HKG-12"]},
+        {"id": "tyo11.jp", "area": "Tokyo"},
+        {"id": "sin1.sg", "area": "Singapore"},
+        {"id": "syd12.au", "area": "Sydney"}
+      ],
+      "directory_objects": [
+        {"name": "10mb.bin", "label": "10 MB", "verified_bytes": null},
+        {"name": "100mb.bin", "label": "100 MB", "verified_bytes": null},
+        {"name": "1000mb.bin", "label": "1000 MB", "verified_bytes": null},
+        {"name": "10000mb.bin", "label": "10000 MB", "verified_bytes": null}
+      ],
+      "proof_ceiling_from_directory_alone": "published_label_only",
+      "special_caution": "Shared test-server load varies. No automatic TLS downgrade; never equate a label to a verified byte count."
+    },
+    {
+      "id": "cloudflare.network_quality",
+      "role": "anycast_edge_quality",
+      "placement": "anycast_not_fixed_city",
+      "live_execution": false,
+      "rights_for_baric_automation": "account_access_and_approval_not_established",
+      "sources": [
+        "https://developers.cloudflare.com/network-quality/",
+        "https://developers.cloudflare.com/network-quality/reference/measurement-endpoints/",
+        "https://developers.cloudflare.com/network-quality/guides/authorization-tokens/",
+        "https://developers.cloudflare.com/network-quality/platform/limits/",
+        "https://github.com/cloudflare/speedtest/blob/564a2c113a0e2c014dc6377c13375524c252c3ee/src/config/defaultConfig.ts"
+      ],
+      "published_facilities": ["authorized_https_download", "authorized_https_upload", "server_timing"],
+      "not_established": ["fixed_site", "storage_receipt", "trusted_upload_digest", "current_entitlement"],
+      "published_token_constraints_not_user_budgets": {
+        "access_at_review": "private_beta",
+        "lifetime_seconds": 600,
+        "combined_min_bytes": 1,
+        "combined_max_bytes": 34359738368,
+        "reserve_before_request": true,
+        "download_without_size": "0 bytes",
+        "upload_without_size": "4 GB",
+        "active_transfer_grace_seconds": 60,
+        "max_source_entries": 8,
+        "optional_source_restrictions": true
+      },
+      "reference_implementation": {
+        "name": "@cloudflare/speedtest",
+        "version": "1.17.0",
+        "revision": "564a2c113a0e2c014dc6377c13375524c252c3ee",
+        "license": "MIT",
+        "review_before_reuse": ["external_result_logging", "resource_timing", "estimated_transfer_size", "duration_filters", "turn_configuration"]
+      },
+      "special_caution": "Keep consumer web experience, JS estimator, authorized Network Quality and owned R2 fixtures separate."
+    },
+    {
+      "id": "fastly.howfastly",
+      "role": "independent_edge_and_rust_method_reference",
+      "placement": "edge_compute_observe_pop",
+      "live_execution": false,
+      "rights_for_baric_automation": "third_party_service_unverified",
+      "sources": [
+        "https://github.com/stepbrobd/howfastly/tree/29f30ed9e57ec0180a8c4b0b559c4356e3a10b3a",
+        "https://github.com/stepbrobd/howfastly/blob/29f30ed9e57ec0180a8c4b0b559c4356e3a10b3a/crates/howfastly/src/run.rs",
+        "https://github.com/stepbrobd/howfastly/blob/29f30ed9e57ec0180a8c4b0b559c4356e3a10b3a/crates/howfastly-compute/src/handlers.rs",
+        "https://www.fastly.com/documentation/guides/concepts/shielding",
+        "https://docs.fastly.com/products/object-storage"
+      ],
+      "published_facilities": ["rust_cli", "browser", "edge_download", "edge_upload_count", "idle_and_loaded_http_timing", "pop_metadata", "json_output"],
+      "not_established": ["permission_for_public_instance_automation", "fixed_site", "upload_checksum", "durable_storage", "packet_loss"],
+      "reference_implementation": {
+        "name": "stepbrobd/howfastly",
+        "revision": "29f30ed9e57ec0180a8c4b0b559c4356e3a10b3a",
+        "license": "Apache-2.0",
+        "official_fastly_product": false,
+        "review_before_reuse": ["start_and_finish_reporting", "protocol_fallback", "requested_vs_received_bytes", "active_vs_wall_time", "pooled_p90"]
+      },
+      "special_caution": "Fastly Object Storage public S3 interface limits do not describe Fastly Compute or CDN delivery."
+    }
+  ],
+  "geography_candidates_not_matched_experiments": [
+    {"area": "Singapore", "ovhcloud": "sin1-sgp", "leaseweb": "sin1.sg", "match": "metro"},
+    {"area": "Sydney", "ovhcloud": "syd1-sy2", "leaseweb": "syd12.au", "match": "metro"},
+    {"area": "London", "ovhcloud": "lon1-eri", "leaseweb": "lon1.uk", "match": "metro_area"},
+    {"area": "US East", "ovhcloud": "was1-vin", "leaseweb": "wdc2.us", "match": "regional"},
+    {"area": "Eastern Canada", "ovhcloud": "ymq1-bhs", "leaseweb": "mtl2.ca", "match": "regional"},
+    {"area": "US Pacific Northwest", "ovhcloud": "pdx1-hil", "leaseweb": "sea11.us", "match": "different_metros"}
+  ],
+  "qualification_note": "A geographic candidate is not a performance pair until method, authorization, actual protocol, size, address family, proof grade, window and host context are compatible."
+}

@@ -1,0 +1,18 @@
+[package]
+name = "baric-probe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Low-overhead Linux kernel pressure, 8-way virtualization, hardware inventory, micro-benchmark, and OTLP exporter crate for Baric."
+
+[dependencies]
+baric-core = { path = "../baric-core" }
+libc = { workspace = true }
+ring = { workspace = true }
+rustls = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ureq = { workspace = true }

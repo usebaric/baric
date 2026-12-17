@@ -1,0 +1,29 @@
+# baric profile: Coding Agent & Dev Services VPS (4 vCPU / 8 GiB reference profile)
+id = "coding-agent-devbox"
+version = "0.1.0"
+title = "AI Coding Agent + Local PG/Redis Devbox"
+summary = "Evaluates interactive responsiveness for concurrent builds/tests alongside dev databases."
+references = [
+    "https://docs.kernel.org/accounting/psi.html",
+    "https://www.postgresql.org/docs/current/wal-async-commit.html",
+]
+
+[requirements]
+min_mem_mib = 3584
+min_vcpu = 2
+
+[[gates]]
+id = "wal_fdatasync_tail"
+metric = "primitives.fdatasync_4k.p99_ms"
+pass_le = 8.0
+warn_le = 20.0
+fail_summary = "4K fdatasync p99 > 20ms: local Postgres/SQLite migrations and git index locks will visibly stutter."
+remediation = "Keep dev Postgres on local SSD or set synchronous_commit=off for non-critical dev databases."
+
+[[gates]]
+id = "sched_wake_jitter"
+metric = "primitives.sched_wake_jitter_p99_us"
+pass_le = 2500.0
+warn_le = 8000.0
+fail_summary = "High multi-thread wake jitter: parallel cargo/pnpm builds + agent tool calls will freeze interactive SSH/TUI."
+remediation = "Cap build parallelism (-j 1 or CARGO_BUILD_JOBS=2) if cgroup throttled; run `baric watch` across off-peak and evening windows to isolate hypervisor `%st` contention."

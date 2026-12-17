@@ -1,0 +1,22 @@
+# baric profile: Jellyfin / Plex Media Server (Audio-Only vs Video Transcoding Split)
+id = "jellyfin-media"
+version = "0.1.0"
+title = "Jellyfin / Plex Media Streaming (Split Audio vs. Video Gates)"
+summary = "Separates Direct Play + AAC audio transcoding from 1080p software/hardware video transcoding instead of opaque total CPU scores."
+references = ["https://jellyfin.org/docs/general/administration/hardware-selection/"]
+
+[[gates]]
+id = "direct_play_plus_aac_audio"
+metric = "primitives.audio_aac_realtime_mult"
+pass_ge = 4.0
+warn_ge = 1.8
+fail_summary = "Insufficient single-core throughput for smooth AAC/Opus audio remuxing."
+remediation = "Even without a GPU, passing >=4x here means Direct Play H.264/HEVC + audio transcode works smoothly."
+
+[[gates]]
+id = "sw_video_1080p_transcode"
+metric = "primitives.video_h264_sw_realtime_mult"
+pass_ge = 1.35
+warn_ge = 1.05
+fail_summary = "CPU cannot sustain 1080p H.264 software transcoding after 20s thermal/steal decay (no VAAPI/QSV GPU detected)."
+remediation = "Restrict clients to Direct Play / audio-only transcode, or move video transcoding to a host with /dev/dri QSV/VAAPI."

@@ -1,0 +1,73 @@
+name: Setup Zig (Composite, Zero-Node20)
+description: Installs a SHA-256-verified Linux Zig toolchain without deprecated Node.js 20 JavaScript action runtimes.
+inputs:
+  version:
+    description: "Zig release version (e.g. 0.17.1)"
+    required: false
+    default: "0.17.1"
+  sha256:
+    description: "Optional expected SHA-256 hex digest override"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Download, verify SHA-256 & activate Zig ${{ inputs.version }}
+      shell: bash
+      env:
+        ZIG_VERSION: ${{ inputs.version }}
+        ZIG_SHA256_OVERRIDE: ${{ inputs.sha256 }}
+      run: |
+        set -euo pipefail
+        UNAME_M="$(uname -m)"
+        case "$UNAME_M" in
+          x86_64|amd64) ZIG_ARCH="x86_64" ;;
+          aarch64|arm64) ZIG_ARCH="aarch64" ;;
+          *)
+            echo "ERROR: Unsupported architecture '$UNAME_M' for setup-zig" >&2
+            exit 1
+            ;;
+        esac
+
+        TARBALL="zig-${ZIG_ARCH}-linux-${ZIG_VERSION}.tar.xz"
+        EXPECTED_SHA="${ZIG_SHA256_OVERRIDE}"
+        if [[ -z "$EXPECTED_SHA" && "$ZIG_VERSION" == "0.17.1" && "$ZIG_ARCH" == "x86_64" ]]; then
+          EXPECTED_SHA="3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+        fi
+        if [[ -z "$EXPECTED_SHA" ]]; then
+          export ZIG_ARCH
+          EXPECTED_SHA="$(python3 -c 'import json, os, urllib.request; doc = json.load(urllib.request.urlopen("https://ziglang.org/download/index.json", timeout=15)); print(doc[os.environ["ZIG_VERSION"]][os.environ["ZIG_ARCH"] + "-linux"]["shasum"])')"
+        fi
+
+        WORK_DIR="${RUNNER_TEMP:-/tmp}/setup-zig-${ZIG_VERSION}"
+        rm -rf "$WORK_DIR"
+        mkdir -p "$WORK_DIR"
+        ARCHIVE_PATH="${WORK_DIR}/${TARBALL}"
+
+        DOWNLOADED=0
+        MIRRORS="$(curl -fsSL --connect-timeout 5 --max-time 10 https://ziglang.org/download/community-mirrors.txt 2>/dev/null | shuf | head -n 4 || true)"
+        for BASE_URL in $MIRRORS "https://ziglang.org/download/${ZIG_VERSION}"; do
+          BASE_CLEAN="${BASE_URL%/}"
+          CANDIDATE_URL="${BASE_CLEAN}/${TARBALL}"
+          if curl -fsSL --connect-timeout 8 --max-time 60 -o "$ARCHIVE_PATH" "$CANDIDATE_URL" 2>/dev/null; then
+            if echo "${EXPECTED_SHA}  ${ARCHIVE_PATH}" | sha256sum -c - >/dev/null 2>&1; then
+              DOWNLOADED=1
+              echo "[setup-zig] Verified SHA-256 (${EXPECTED_SHA}) from ${BASE_CLEAN}"
+              break
+            fi
+            rm -f "$ARCHIVE_PATH"
+          fi
+        done
+
+        if [[ "$DOWNLOADED" -ne 1 ]]; then
+          echo "ERROR: Failed to download SHA-256-verified ${TARBALL}" >&2
+          exit 1
+        fi
+
+        INSTALL_DIR="${WORK_DIR}/bin"
+        mkdir -p "$INSTALL_DIR"
+        tar -xJf "$ARCHIVE_PATH" --strip-components=1 -C "$INSTALL_DIR"
+        rm -f "$ARCHIVE_PATH"
+        echo "$INSTALL_DIR" >> "$GITHUB_PATH"
+        "${INSTALL_DIR}/zig" version

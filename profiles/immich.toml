@@ -1,0 +1,26 @@
+# baric profile: Immich Self-Hosted Photo & Video Library
+id = "immich"
+version = "0.1.0"
+title = "Immich Self-Hosted Photo Backup & ML Indexing"
+summary = "Focuses on PostgreSQL/VectorChord WAL commit tail latency and burst RAM reclaim headroom during bulk imports."
+references = ["https://docs.immich.app/install/requirements/"]
+
+[requirements]
+min_mem_mib = 3800
+min_vcpu = 2
+
+[[gates]]
+id = "pg_wal_fsync"
+metric = "primitives.fdatasync_4k.p99_ms"
+pass_le = 6.0
+warn_le = 15.0
+fail_summary = "High fsync tail latency will bottleneck asset metadata ingestion and mobile upload acks."
+remediation = "Ensure PostgreSQL data directory resides on local NVMe/SSD, never on NFS/SMB/rclone mounts."
+
+[[gates]]
+id = "ml_memory_headroom"
+metric = "kernel.memory_psi.some_ratio"
+pass_le = 0.05
+warn_le = 0.15
+fail_summary = "Elevated Memory PSI indicates swap thrashing or hypervisor balloon reclaim risk during CLIP/facial recognition."
+remediation = "Configure 2-4 GiB swap guard or offload immich-machine-learning to an idle desktop/Mac."

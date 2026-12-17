@@ -1,0 +1,759 @@
+schema_version = "catalog.v1"
+
+# ============================================================================
+# 1. Lightweight Edge, Reverse Proxy, DNS & VPN (7 apps)
+# ============================================================================
+
+[[apps]]
+slug = "caddy"
+display_name = "Caddy v2"
+archetype = "lightweight_edge_proxy"
+category = "Reverse Proxy & TLS"
+upstream_repo = "https://github.com/caddyserver/caddy"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 38
+burst_ram_mib = 96
+recommended_ram_mib = 256
+min_vcpus = 1
+min_disk_gib = 1
+requires_aes_ni = true
+vps_pitfall = "Enable UDP 443 (`HTTP/3`) and sysctl `net.core.rmem_max` buffer tuning to avoid QUIC packet drops on KVM."
+
+[[apps]]
+slug = "nginx-proxy-manager"
+display_name = "Nginx Proxy Manager"
+archetype = "lightweight_edge_proxy"
+category = "Reverse Proxy & TLS"
+upstream_repo = "https://github.com/NginxProxyManager/nginx-proxy-manager"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 175
+burst_ram_mib = 340
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 3
+uses_transactional_db = true
+requires_aes_ni = true
+lite_mode_tip = "Use embedded SQLite instead of spawning a dedicated MariaDB container on <=1 GiB VPSes."
+vps_pitfall = "Node.js admin backend idles ~140 MiB higher than raw Caddy/Nginx; bind port 81 admin UI strictly to WireGuard/localhost."
+
+[[apps]]
+slug = "traefik"
+display_name = "Traefik Proxy"
+archetype = "lightweight_edge_proxy"
+category = "Reverse Proxy & TLS"
+upstream_repo = "https://github.com/traefik/traefik"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 65
+burst_ram_mib = 160
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 1
+requires_aes_ni = true
+vps_pitfall = "Never mount raw `/var/run/docker.sock` directly into internet-facing Traefik without `tecnativa/docker-socket-proxy`."
+
+[[apps]]
+slug = "wireguard"
+display_name = "WireGuard VPN"
+archetype = "lightweight_edge_proxy"
+category = "VPN & Mesh"
+upstream_repo = "https://www.wireguard.com/"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 16
+burst_ram_mib = 48
+recommended_ram_mib = 128
+min_vcpus = 1
+min_disk_gib = 1
+container_lxc_caveat = "Requires `/dev/net/tun` passthrough from host; falls back to userspace `boringtun` if kernel module is blocked in LXC/OpenVZ."
+vps_pitfall = "Clamp WireGuard interface MTU to 1412–1420 on PPPoE/cloud VPC hosts to prevent silent TLS handshake stalls."
+
+[[apps]]
+slug = "headscale"
+display_name = "Headscale"
+archetype = "lightweight_edge_proxy"
+category = "VPN & Mesh"
+upstream_repo = "https://github.com/juanfont/headscale"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 45
+burst_ram_mib = 110
+recommended_ram_mib = 256
+min_vcpus = 1
+min_disk_gib = 2
+uses_transactional_db = true
+vps_pitfall = "Keep SQLite on local SSD with WAL enabled; embedded DERP relay enables UDP STUN (3478) which requires non-NATed UDP."
+
+[[apps]]
+slug = "adguard-home"
+display_name = "AdGuard Home"
+archetype = "lightweight_edge_proxy"
+category = "DNS & Ad-Blocking"
+upstream_repo = "https://github.com/AdguardTeam/AdGuardHome"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 75
+burst_ram_mib = 240
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 2
+lite_mode_tip = "Keep blocklists under 300k rules on 512 MiB–1 GiB VPSes; million-rule lists spike Go heap during reload."
+vps_pitfall = "NEVER expose UDP/TCP port 53 to `0.0.0.0/0` on a public VPS (instant DNS amplification abuse suspension); bind to Tailscale/WireGuard IP."
+
+[[apps]]
+slug = "pihole"
+display_name = "Pi-hole v6"
+archetype = "lightweight_edge_proxy"
+category = "DNS & Ad-Blocking"
+upstream_repo = "https://github.com/pi-hole/pi-hole"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 90
+burst_ram_mib = 260
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 3
+uses_transactional_db = true
+vps_pitfall = "Disable `systemd-resolved` stub listener on port 53 first, and strictly firewall port 53 to VPN peers only."
+
+# ============================================================================
+# 2. Password Vaults & Self-Hosted Identity (4 apps)
+# ============================================================================
+
+[[apps]]
+slug = "vaultwarden"
+display_name = "Vaultwarden"
+archetype = "password_and_identity"
+category = "Password Managers"
+upstream_repo = "https://github.com/dani-garcia/vaultwarden"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 50
+burst_ram_mib = 135
+recommended_ram_mib = 256
+min_vcpus = 1
+min_disk_gib = 2
+uses_transactional_db = true
+vps_pitfall = "Tune Argon2id memory/iterations reasonably on 1-vCPU boxes and stream hourly encrypted SQLite `.backup` snapshots off-box."
+
+[[apps]]
+slug = "pocket-id"
+display_name = "Pocket ID (Passkey OIDC)"
+archetype = "password_and_identity"
+category = "Identity & SSO"
+upstream_repo = "https://github.com/pocket-id/pocket-id"
+popularity_tier = "tier_2_rising"
+idle_ram_mib = 45
+burst_ram_mib = 110
+recommended_ram_mib = 256
+min_vcpus = 1
+min_disk_gib = 2
+uses_transactional_db = true
+vps_pitfall = "Ideal ultra-lightweight OIDC alternative to Authentik/Keycloak on 1G–2G VPSes using WebAuthn passkeys."
+
+[[apps]]
+slug = "authelia"
+display_name = "Authelia"
+archetype = "password_and_identity"
+category = "Identity & SSO"
+upstream_repo = "https://github.com/authelia/authelia"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 55
+burst_ram_mib = 160
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 2
+uses_transactional_db = true
+vps_pitfall = "Pair with local Valkey/Redis for stateless HA sessions; Argon2id defaults can stall 1-vCPU oversold VPSes for >1.5s per login."
+
+[[apps]]
+slug = "authentik"
+display_name = "Authentik"
+archetype = "password_and_identity"
+category = "Identity & SSO"
+upstream_repo = "https://github.com/goauthentik/authentik"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 860
+burst_ram_mib = 1550
+recommended_ram_mib = 2048
+min_vcpus = 2
+min_disk_gib = 10
+uses_transactional_db = true
+lite_mode_tip = "Switch to `pocket-id` or `authelia` if your VPS has <= 2 GiB RAM."
+vps_pitfall = "Server + Worker Python processes + PostgreSQL consume ~900 MiB at total idle; #1 cause of surprise OOM on 1G/2G combo VPSes."
+
+# ============================================================================
+# 3. Media Streaming — Direct Play, Music & Audiobooks (4 apps)
+# ============================================================================
+
+[[apps]]
+slug = "jellyfin-direct-audio"
+display_name = "Jellyfin (Direct Play + Audio AAC Transcode)"
+archetype = "media_streaming_audio_direct"
+category = "Media Streaming"
+upstream_repo = "https://github.com/jellyfin/jellyfin"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 280
+burst_ram_mib = 750
+recommended_ram_mib = 1536
+min_vcpus = 1
+min_disk_gib = 10
+uses_transactional_db = true
+requires_audio_dsp = true
+lite_mode_tip = "Disable video transcoding per user in Dashboard -> Users while leaving Audio/Container remux enabled."
+vps_pitfall = "Allows cheap CPU-only VPSes to serve H.264/HEVC smoothly to Apple TV/Infuse/Swiftfin while only transcoding DTS/AC3 audio to AAC."
+
+[[apps]]
+slug = "navidrome"
+display_name = "Navidrome Music Streamer"
+archetype = "media_streaming_audio_direct"
+category = "Music Streaming"
+upstream_repo = "https://github.com/navidrome/navidrome"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 55
+burst_ram_mib = 220
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 5
+uses_transactional_db = true
+requires_audio_dsp = true
+vps_pitfall = "Keep SQLite library DB on local SSD even when FLAC library is mounted read-only via rclone/S3/StorageBox."
+
+[[apps]]
+slug = "audiobookshelf"
+display_name = "Audiobookshelf"
+archetype = "media_streaming_audio_direct"
+category = "Audiobooks & Podcasts"
+upstream_repo = "https://github.com/advplyr/audiobookshelf"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 135
+burst_ram_mib = 380
+recommended_ram_mib = 1024
+min_vcpus = 1
+min_disk_gib = 8
+uses_transactional_db = true
+requires_audio_dsp = true
+vps_pitfall = "Ensure `/metadata` and `/config` live on local POSIX ext4/xfs; SQLite breaks on CIFS/NFS network shares."
+
+[[apps]]
+slug = "calibre-web"
+display_name = "Calibre-Web / Automated"
+archetype = "media_streaming_audio_direct"
+category = "E-books & Reading"
+upstream_repo = "https://github.com/janeczku/calibre-web"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 115
+burst_ram_mib = 360
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 4
+uses_transactional_db = true
+vps_pitfall = "Kepubify/Calibre format conversion bursts CPU & `/tmp` briefly; keep `metadata.db` off concurrent cloud-sync folders."
+
+# ============================================================================
+# 4. Real-Time Video Transcoding & NVR (4 apps)
+# ============================================================================
+
+[[apps]]
+slug = "jellyfin-1080p-transcode"
+display_name = "Jellyfin (1080p Video Transcoding)"
+archetype = "media_transcode_video"
+category = "Media Transcoding"
+upstream_repo = "https://github.com/jellyfin/jellyfin"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 350
+burst_ram_mib = 1600
+recommended_ram_mib = 4096
+min_vcpus = 4
+min_disk_gib = 25
+uses_transactional_db = true
+requires_hw_or_fast_video = true
+container_lxc_caveat = "Requires explicit `/dev/dri/renderD128` gid mapping inside unprivileged LXC for Intel QSV/VAAPI."
+vps_pitfall = "Sustained 100% CPU software video transcoding on shared budget VPSes frequently triggers provider TOS CPU-throttling."
+
+[[apps]]
+slug = "plex-media-server"
+display_name = "Plex Media Server"
+archetype = "media_transcode_video"
+category = "Media Transcoding"
+upstream_repo = "https://www.plex.tv/"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 380
+burst_ram_mib = 1800
+recommended_ram_mib = 4096
+min_vcpus = 4
+min_disk_gib = 30
+uses_transactional_db = true
+requires_hw_or_fast_video = true
+vps_pitfall = "Note Hetzner/datacenter ASN blocks or strict Plex remote-relay rules, and disable intro/credit detection background CPU storms on shared vCPUs."
+
+[[apps]]
+slug = "emby-server"
+display_name = "Emby Server"
+archetype = "media_transcode_video"
+category = "Media Transcoding"
+upstream_repo = "https://emby.media/"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 310
+burst_ram_mib = 1500
+recommended_ram_mib = 4096
+min_vcpus = 4
+min_disk_gib = 25
+uses_transactional_db = true
+requires_hw_or_fast_video = true
+vps_pitfall = "Point transcode scratch folder (`transcoding-temp`) to `/dev/shm` only if RAM >= 8 GiB, otherwise fast local NVMe."
+
+[[apps]]
+slug = "frigate-nvr"
+display_name = "Frigate NVR"
+archetype = "media_transcode_video"
+category = "NVR & Vision AI"
+upstream_repo = "https://github.com/blakeblackshear/frigate"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 650
+burst_ram_mib = 2200
+recommended_ram_mib = 4096
+min_vcpus = 4
+min_disk_gib = 40
+uses_transactional_db = true
+requires_avx2 = true
+requires_hw_or_fast_video = true
+vps_pitfall = "24/7 RTSP decode + OpenVINO/CPU object detection will melt shared VPS CPU credits; run on local mini-PC/VDS with iGPU/Coral."
+
+# ============================================================================
+# 5. Photo Libraries & AI Indexing (3 apps)
+# ============================================================================
+
+[[apps]]
+slug = "immich-full-ml"
+display_name = "Immich (Full Local CLIP & Facial ML)"
+archetype = "photo_ai_indexing"
+category = "Photo & Video Management"
+upstream_repo = "https://github.com/immich-app/immich"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 1150
+burst_ram_mib = 3600
+recommended_ram_mib = 6144
+min_vcpus = 4
+min_disk_gib = 30
+uses_transactional_db = true
+requires_avx2 = true
+lite_mode_tip = "Offload `immich-machine-learning` to your desktop/Mac (`immich-lite-external-ml`) to slash VPS RAM below 1.2 GiB."
+vps_pitfall = "Initial mobile camera-roll sync runs concurrent ffmpeg thumbnails + ONNX ViT-B-32 + VectorChord/pgvector writes; requires 2+ GiB swap guard."
+
+[[apps]]
+slug = "immich-lite-external-ml"
+display_name = "Immich (Lite — Remote/Disabled ML)"
+archetype = "photo_ai_indexing"
+category = "Photo & Video Management"
+upstream_repo = "https://github.com/immich-app/immich"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 580
+burst_ram_mib = 1450
+recommended_ram_mib = 2048
+min_vcpus = 2
+min_disk_gib = 20
+uses_transactional_db = true
+lite_mode_tip = "Point Immich ML URL over Tailscale/WireGuard to a home PC when bulk-importing photos."
+vps_pitfall = "Keep PostgreSQL `DB_DATA_LOCATION` strictly on local NVMe/SSD even if `UPLOAD_LOCATION` uses an attached block volume."
+
+[[apps]]
+slug = "photoprism"
+display_name = "PhotoPrism"
+archetype = "photo_ai_indexing"
+category = "Photo & Video Management"
+upstream_repo = "https://github.com/photoprism/photoprism"
+popularity_tier = "tier_2_established"
+idle_ram_mib = 620
+burst_ram_mib = 2600
+recommended_ram_mib = 4096
+min_vcpus = 2
+min_disk_gib = 25
+uses_transactional_db = true
+requires_avx2 = true
+lite_mode_tip = "Set `PHOTOPRISM_WORKERS=1` and configure 4 GiB swap on 2C/4G VPSes during indexing."
+vps_pitfall = "TensorFlow indexing + RAW/HEIC conversion spikes memory sharply; use MariaDB rather than SQLite for libraries >15k photos."
+
+# ============================================================================
+# 6. File Sync, OCR Document Archives & Knowledge (7 apps)
+# ============================================================================
+
+[[apps]]
+slug = "nextcloud-aio"
+display_name = "Nextcloud (Full / AIO Stack)"
+archetype = "sync_docs_knowledge"
+category = "Cloud Drive & Groupware"
+upstream_repo = "https://github.com/nextcloud/all-in-one"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 1350
+burst_ram_mib = 3200
+recommended_ram_mib = 4096
+min_vcpus = 2
+min_disk_gib = 30
+uses_transactional_db = true
+lite_mode_tip = "Disable Collabora CODE / ClamAV / Talk containers on <=4 GiB hosts, or use `seafile` / `syncthing` solely for fast file sync."
+vps_pitfall = "Small-file WebDAV sync hammers Postgres/MariaDB `4K fdatasync` and Redis locks; sluggish on >20ms fsync disks."
+
+[[apps]]
+slug = "seafile"
+display_name = "Seafile Server"
+archetype = "sync_docs_knowledge"
+category = "Cloud Drive & Sync"
+upstream_repo = "https://github.com/haiwen/seafile"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 380
+burst_ram_mib = 850
+recommended_ram_mib = 2048
+min_vcpus = 2
+min_disk_gib = 15
+uses_transactional_db = true
+vps_pitfall = "C-based chunk deduplication engine outperforms PHP clouds dramatically on 2 GiB VPSes, but stores data as content-addressed blocks (not plain files)."
+
+[[apps]]
+slug = "syncthing"
+display_name = "Syncthing"
+archetype = "sync_docs_knowledge"
+category = "P2P File Sync"
+upstream_repo = "https://github.com/syncthing/syncthing"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 65
+burst_ram_mib = 260
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 5
+uses_transactional_db = true
+requires_aes_ni = true
+vps_pitfall = "Increase `fs.inotify.max_user_watches=204800` via sysctl so large folder trees don't fall back to expensive full rescans."
+
+[[apps]]
+slug = "paperless-ngx"
+display_name = "Paperless-ngx"
+archetype = "sync_docs_knowledge"
+category = "Document Management & OCR"
+upstream_repo = "https://github.com/paperless-ngx/paperless-ngx"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 640
+burst_ram_mib = 1950
+recommended_ram_mib = 3072
+min_vcpus = 2
+min_disk_gib = 15
+uses_transactional_db = true
+lite_mode_tip = "Set `PAPERLESS_TASK_WORKERS=1` and `PAPERLESS_THREADS_PER_WORKER=1` on 2 GiB VPSes."
+vps_pitfall = "Concurrent multi-page PDF OCR (`ocrmypdf` + Tesseract + Ghostscript) spikes RAM by >1 GiB per worker."
+
+[[apps]]
+slug = "outline"
+display_name = "Outline Wiki"
+archetype = "sync_docs_knowledge"
+category = "Knowledge Base & Wiki"
+upstream_repo = "https://github.com/outline/outline"
+popularity_tier = "tier_2_established"
+idle_ram_mib = 520
+burst_ram_mib = 1150
+recommended_ram_mib = 2048
+min_vcpus = 2
+min_disk_gib = 10
+uses_transactional_db = true
+vps_pitfall = "Requires external OIDC provider (pair with lightweight `pocket-id`), PostgreSQL, Redis, and S3/local storage."
+
+[[apps]]
+slug = "affine"
+display_name = "AFFiNE Self-Hosted"
+archetype = "sync_docs_knowledge"
+category = "Knowledge Base & Docs"
+upstream_repo = "https://github.com/toeverything/AFFiNE"
+popularity_tier = "tier_2_rising"
+idle_ram_mib = 680
+burst_ram_mib = 1650
+recommended_ram_mib = 3072
+min_vcpus = 2
+min_disk_gib = 12
+uses_transactional_db = true
+vps_pitfall = "Node + Postgres + Redis CRDT sync stack needs >=2 GiB RAM plus swap for smooth multi-tab workspace edits."
+
+[[apps]]
+slug = "stirling-pdf"
+display_name = "Stirling-PDF"
+archetype = "sync_docs_knowledge"
+category = "Document Utilities"
+upstream_repo = "https://github.com/Stirling-Tools/Stirling-PDF"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 360
+burst_ram_mib = 1250
+recommended_ram_mib = 2048
+min_vcpus = 2
+min_disk_gib = 6
+lite_mode_tip = "Use the `ultra-lite` container tag and cap JVM heap with `JAVA_TOOL_OPTIONS=-Xmx512m` on small VPSes."
+vps_pitfall = "Uncapped Spring Boot JVM + LibreOffice conversion subprocesses will greedily claim free guest RAM without `-Xmx` limits."
+
+# ============================================================================
+# 7. Self-Hosted Git Forges & CI/CD (4 apps)
+# ============================================================================
+
+[[apps]]
+slug = "forgejo"
+display_name = "Forgejo"
+archetype = "git_ci_devtools"
+category = "Git Forge"
+upstream_repo = "https://codeberg.org/forgejo/forgejo"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 105
+burst_ram_mib = 340
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 8
+uses_transactional_db = true
+vps_pitfall = "Runs effortlessly on 1C/1G VPSes, but isolate Forgejo Actions CI runners onto a separate disposable box or cgroup quota."
+
+[[apps]]
+slug = "gitea"
+display_name = "Gitea"
+archetype = "git_ci_devtools"
+category = "Git Forge"
+upstream_repo = "https://github.com/go-gitea/gitea"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 110
+burst_ram_mib = 350
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 8
+uses_transactional_db = true
+vps_pitfall = "Switch `INDEXER_TYPE` from `bleve` to `db` if indexing huge monorepos on <=1 GiB RAM hosts."
+
+[[apps]]
+slug = "woodpecker-ci"
+display_name = "Woodpecker CI (Server + 1 Agent)"
+archetype = "git_ci_devtools"
+category = "CI/CD Pipelines"
+upstream_repo = "https://github.com/woodpecker-ci/woodpecker"
+popularity_tier = "tier_2_established"
+idle_ram_mib = 140
+burst_ram_mib = 2400
+recommended_ram_mib = 4096
+min_vcpus = 2
+min_disk_gib = 25
+uses_transactional_db = true
+container_lxc_caveat = "Docker-in-LXC pipeline execution requires nesting enabled on Proxmox/LXD host."
+vps_pitfall = "Server itself uses <80 MiB, but `rustc` / `next build` pipeline steps easily burst 2–4 GiB RAM per concurrent workflow."
+
+[[apps]]
+slug = "gitlab-ce"
+display_name = "GitLab Community Edition"
+archetype = "git_ci_devtools"
+category = "Git Forge & DevOps"
+upstream_repo = "https://gitlab.com/gitlab-org/gitlab-foss"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 3800
+burst_ram_mib = 6200
+recommended_ram_mib = 8192
+min_vcpus = 4
+min_disk_gib = 40
+uses_transactional_db = true
+lite_mode_tip = "Replace with `forgejo` + `woodpecker-ci` to save >3.5 GiB of idle Puma/Sidekiq/Prometheus RAM."
+vps_pitfall = "Omnibus bundle spawns Ruby Puma, Sidekiq, Gitaly, PostgreSQL, Redis, and Prometheus; guaranteed thrash below 6 GiB RAM."
+
+# ============================================================================
+# 8. Databases, OLAP, Cache & Search (5 apps)
+# ============================================================================
+
+[[apps]]
+slug = "postgresql"
+display_name = "PostgreSQL 17 (+ pgvector)"
+archetype = "database_cache_search"
+category = "Relational & Vector DB"
+upstream_repo = "https://www.postgresql.org/"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 160
+burst_ram_mib = 768
+recommended_ram_mib = 2048
+min_vcpus = 2
+min_disk_gib = 10
+uses_transactional_db = true
+vps_pitfall = "Commit latency tracks `4K fdatasync` p99 1:1; tune `shared_buffers` to 20–25% RAM (less if `virtio_balloon` is active)."
+
+[[apps]]
+slug = "clickhouse"
+display_name = "ClickHouse Server"
+archetype = "database_cache_search"
+category = "OLAP & Observability DB"
+upstream_repo = "https://github.com/ClickHouse/ClickHouse"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 650
+burst_ram_mib = 2400
+recommended_ram_mib = 4096
+min_vcpus = 2
+min_disk_gib = 25
+uses_transactional_db = true
+requires_avx2 = true
+lite_mode_tip = "Cap `max_server_memory_usage_to_ram_ratio` to `0.5` and disable unused system metric logs (`metric_log`, `trace_log`) on <=4 GiB VPSes."
+vps_pitfall = "Default ClickHouse system log tables write continuously and bloat small VPS SSDs by tens of GiB/month unless TTL-pruned."
+
+[[apps]]
+slug = "valkey-redis"
+display_name = "Valkey / Redis"
+archetype = "database_cache_search"
+category = "In-Memory Cache & Broker"
+upstream_repo = "https://github.com/valkey-io/valkey"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 35
+burst_ram_mib = 256
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 2
+uses_transactional_db = true
+vps_pitfall = "Set `vm.overcommit_memory=1` and explicit `maxmemory` policy; RDB `fork()` background saves double memory pages briefly under heavy writes."
+
+[[apps]]
+slug = "mariadb"
+display_name = "MariaDB Server"
+archetype = "database_cache_search"
+category = "Relational DB"
+upstream_repo = "https://github.com/MariaDB/server"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 190
+burst_ram_mib = 720
+recommended_ram_mib = 1536
+min_vcpus = 1
+min_disk_gib = 10
+uses_transactional_db = true
+vps_pitfall = "Right-size `innodb_buffer_pool_size` when co-locating with Nextcloud/PhotoPrism; never store `/var/lib/mysql` on FUSE/NFS."
+
+[[apps]]
+slug = "meilisearch"
+display_name = "Meilisearch"
+archetype = "database_cache_search"
+category = "Full-Text & Hybrid Search"
+upstream_repo = "https://github.com/meilisearch/meilisearch"
+popularity_tier = "tier_2_established"
+idle_ram_mib = 180
+burst_ram_mib = 1100
+recommended_ram_mib = 2048
+min_vcpus = 2
+min_disk_gib = 10
+uses_transactional_db = true
+vps_pitfall = "LMDB memory-maps the index and spikes RAM/I/O during batch document indexing; set `--max-indexing-memory` on shared hosts."
+
+# ============================================================================
+# 9. Workflow Automation, Smart Home, RSS & Monitoring Hubs (6 apps)
+# ============================================================================
+
+[[apps]]
+slug = "home-assistant"
+display_name = "Home Assistant Container"
+archetype = "automation_iot_feeds"
+category = "Home Automation"
+upstream_repo = "https://github.com/home-assistant/core"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 420
+burst_ram_mib = 950
+recommended_ram_mib = 2048
+min_vcpus = 2
+min_disk_gib = 12
+uses_transactional_db = true
+vps_pitfall = "Tune `recorder` `commit_interval` (e.g. 15–30s) to reduce constant SQLite WAL fsync wear on budget SSDs."
+
+[[apps]]
+slug = "n8n"
+display_name = "n8n Workflow Automation"
+archetype = "automation_iot_feeds"
+category = "Workflow Automation"
+upstream_repo = "https://github.com/n8n-io/n8n"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 320
+burst_ram_mib = 1100
+recommended_ram_mib = 2048
+min_vcpus = 2
+min_disk_gib = 10
+uses_transactional_db = true
+lite_mode_tip = "Enable binary data filesystem mode (`N8N_DEFAULT_BINARY_DATA_MODE=filesystem`) so large webhook payloads don't OOM Node V8 heap."
+vps_pitfall = "In-memory JSON/binary payload transformations inside V8 quickly hit OOM on 1 GiB boxes without filesystem binary mode."
+
+[[apps]]
+slug = "freshrss"
+display_name = "FreshRSS"
+archetype = "automation_iot_feeds"
+category = "RSS & Feed Readers"
+upstream_repo = "https://github.com/FreshRSS/FreshRSS"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 85
+burst_ram_mib = 220
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 3
+uses_transactional_db = true
+vps_pitfall = "Stagger cron feed refresh intervals so 500+ feeds don't saturate PHP-FPM workers simultaneously."
+
+[[apps]]
+slug = "miniflux"
+display_name = "Miniflux (+ Postgres)"
+archetype = "automation_iot_feeds"
+category = "RSS & Feed Readers"
+upstream_repo = "https://github.com/miniflux/v2"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 145
+burst_ram_mib = 320
+recommended_ram_mib = 512
+min_vcpus = 1
+min_disk_gib = 4
+uses_transactional_db = true
+vps_pitfall = "Go binary itself uses ~25 MiB RAM, while required PostgreSQL uses ~120 MiB; rock-solid on 1C/1G KVM boxes."
+
+[[apps]]
+slug = "uptime-kuma"
+display_name = "Uptime Kuma"
+archetype = "automation_iot_feeds"
+category = "Status & Uptime Monitoring"
+upstream_repo = "https://github.com/louislam/uptime-kuma"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 165
+burst_ram_mib = 420
+recommended_ram_mib = 1024
+min_vcpus = 1
+min_disk_gib = 6
+uses_transactional_db = true
+vps_pitfall = "Above ~150 fast-interval monitors, SQLite heartbeat table scans spike I/O wait; keep retention <=30d and patch promptly."
+
+[[apps]]
+slug = "beszel-hub"
+display_name = "Beszel Hub"
+archetype = "automation_iot_feeds"
+category = "Lightweight Fleet Graphs"
+upstream_repo = "https://github.com/henrygd/beszel"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 45
+burst_ram_mib = 120
+recommended_ram_mib = 256
+min_vcpus = 1
+min_disk_gib = 3
+uses_transactional_db = true
+vps_pitfall = "Complements Baric nicely: PocketBase SQLite hub uses <50 MiB RAM, though historical charts downsample coarsely after 7–30 days."
+
+# ============================================================================
+# 10. AI Coding Agent Devboxes & Self-Hosted PaaS (2 apps)
+# ============================================================================
+
+[[apps]]
+slug = "coding-agent-devbox"
+display_name = "AI Coding Agent Devbox (Claude Code / Codex / LSP + Dev DBs)"
+archetype = "coding_agent_sandbox"
+category = "Developer & Agent Compute"
+upstream_repo = "https://usebaric.com/apps/coding-agent-devbox"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 950
+burst_ram_mib = 4600
+recommended_ram_mib = 8192
+min_vcpus = 4
+min_disk_gib = 40
+uses_transactional_db = true
+lite_mode_tip = "Cap `CARGO_BUILD_JOBS=2` / `NODE_OPTIONS=--max-old-space-size=2048` and enable 4 GiB zram/swap when parallel agents run tests."
+vps_pitfall = "Concurrent agent subshells + rust-analyzer/tsserver + test Postgres containers are acutely sensitive to CPU steal (>10%) and scheduling jitter."
+
+[[apps]]
+slug = "coolify-paas"
+display_name = "Coolify Self-Hosted PaaS"
+archetype = "coding_agent_sandbox"
+category = "Self-Hosted PaaS & Deploy"
+upstream_repo = "https://github.com/coollabsio/coolify"
+popularity_tier = "tier_1_ubiquitous"
+idle_ram_mib = 780
+burst_ram_mib = 2900
+recommended_ram_mib = 4096
+min_vcpus = 2
+min_disk_gib = 30
+uses_transactional_db = true
+container_lxc_caveat = "Requires nested Docker Engine privileges; strongly prefer full KVM/VDS over LXC."
+vps_pitfall = "Nixpacks/Dockerfile image builds on the same 2 GiB host running Coolify + Postgres + Redis frequently trigger full-host OOM freezes; separate build server or >=4 GiB + swap required."
