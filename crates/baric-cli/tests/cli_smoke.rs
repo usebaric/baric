@@ -115,12 +115,12 @@ fn spawn_mock_cloud_server(
             let (status_line, resp_json) = if path.starts_with("/v1/compat/yabs") {
                 (
                     "HTTP/1.1 201 Created",
-                    r#"{"share_id":"sh_yabs98765432","grade":"B","source_format":"yabs_v1","grade_note":"Capped at Grade B: YABS leaves PSI, %st, and 4K QD1 fdatasync unmeasured.","share_url":"/v1/share/sh_yabs98765432","html_share_url":"/share/sh_yabs98765432","shortlink_url":"https://baric.app/r/sh_yabs98765432","shortlink_card_svg_url":"https://baric.app/r/sh_yabs98765432/card.svg","card_svg_url":"/v1/share/sh_yabs98765432/card.svg","redacted_r2_key":"shares/sh_yabs98765432/redacted.json","upgrade_prompt":"Upgrade to BB-26 sweep & 48h watch to verify WAL fsync & evening-peak steal.","upgrade_commands":{"quick_bb26_sweep":"curl -fsSL https://baric.app/sh | sh -s -- sweep --publish","prime_time_48h_watch":"curl -fsSL https://baric.app/sh | sh -s -- schedule --mode systemd-user --session dqa48h --interval-mins 15 --install-user-systemd && systemctl --user daemon-reload && systemctl --user enable --now baric-watch-dqa48h.timer"}}"#,
+                    r#"{"share_id":"sh_yabs98765432","grade":"B","source_format":"yabs_v1","grade_note":"Capped at Grade B: YABS leaves PSI, %st, and 4K QD1 fdatasync unmeasured.","share_url":"/v1/share/sh_yabs98765432","html_share_url":"/share/sh_yabs98765432","shortlink_url":"https://baric.app/b/sh_yabs98765432","shortlink_card_svg_url":"https://baric.app/b/sh_yabs98765432/card.svg","card_svg_url":"/v1/share/sh_yabs98765432/card.svg","redacted_r2_key":"shares/sh_yabs98765432/redacted.json","upgrade_prompt":"Upgrade to BB-26 sweep & 48h watch to verify WAL fsync & evening-peak steal.","upgrade_commands":{"quick_bb26_sweep":"curl -fsSL https://baric.app/sh | sh -s -- sweep --publish","prime_time_48h_watch":"curl -fsSL https://baric.app/sh | sh -s -- schedule --mode systemd-user --session dqa48h --interval-mins 15 --install-user-systemd && systemctl --user daemon-reload && systemctl --user enable --now baric-watch-dqa48h.timer"}}"#,
                 )
             } else if path.starts_with("/v1/share/bundles") {
                 (
                     "HTTP/1.1 201 Created",
-                    r#"{"share_id":"sh_demo12345678","grade":"A+","share_url":"/v1/share/sh_demo12345678","html_share_url":"/share/sh_demo12345678","shortlink_url":"https://baric.app/r/sh_demo12345678","shortlink_card_svg_url":"https://baric.app/r/sh_demo12345678/card.svg","card_svg_url":"/v1/share/sh_demo12345678/card.svg","redacted_r2_key":"public/shares/sh_demo12345678.json"}"#,
+                    r#"{"share_id":"sh_demo12345678","grade":"A+","share_url":"/v1/share/sh_demo12345678","html_share_url":"/share/sh_demo12345678","shortlink_url":"https://baric.app/b/sh_demo12345678","shortlink_card_svg_url":"https://baric.app/b/sh_demo12345678/card.svg","card_svg_url":"/v1/share/sh_demo12345678/card.svg","redacted_r2_key":"public/shares/sh_demo12345678.json"}"#,
                 )
             } else if path.starts_with("/v1/ingest/bundle") {
                 (
@@ -430,8 +430,8 @@ fn cli_cloud_url_otlp_env_parity_and_one_step_publish_shortlinks() {
         serde_json::from_slice(&replay_out.stdout).expect("stdout must remain pure JSON");
     assert_eq!(replay_json["schema_version"].as_str(), Some("report.v1"));
     let replay_stderr = String::from_utf8_lossy(&replay_out.stderr);
-    assert!(replay_stderr.contains("https://baric.app/r/sh_demo12345678"));
-    assert!(replay_stderr.contains("https://baric.app/r/sh_demo12345678/card.svg"));
+    assert!(replay_stderr.contains("https://baric.app/b/sh_demo12345678"));
+    assert!(replay_stderr.contains("https://baric.app/b/sh_demo12345678/card.svg"));
 
     let rec2 = calls2.lock().unwrap().clone();
     assert_eq!(rec2[0].path, "/v1/otlp/v1/metrics");
@@ -508,7 +508,7 @@ fn cli_cloud_url_otlp_env_parity_and_one_step_publish_shortlinks() {
         .expect("run baric publish terminal");
     assert!(pub_term.status.success());
     let pub_stdout = String::from_utf8_lossy(&pub_term.stdout);
-    assert!(pub_stdout.contains("Shortlink      : https://baric.app/r/sh_demo12345678"));
+    assert!(pub_stdout.contains("Shortlink      : https://baric.app/b/sh_demo12345678"));
     assert!(pub_stdout.contains("Markdown Embed : [![Baric nrt-canary-01 (A+)]"));
 
     let pub_json_cmd = Command::new(bin)
@@ -1018,7 +1018,7 @@ fn cli_publish_with_yabs_and_fit_replay_from_yabs_scrub_pii_before_wire_and_rend
     );
 
     let pub_out = String::from_utf8_lossy(&pub_cmd.stdout);
-    assert!(pub_out.contains("Shortlink      : https://baric.app/r/sh_yabs98765432"));
+    assert!(pub_out.contains("Shortlink      : https://baric.app/b/sh_yabs98765432"));
     assert!(
         pub_out.contains(
             "Verify BB-26   : curl -fsSL https://baric.app/sh | sh -s -- sweep --publish"

@@ -346,7 +346,7 @@ fn h07_publish_session_honors_tz_offset_and_env_matching_analyze_deployment_qual
         };
         tx.send(body).unwrap();
 
-        let resp_body = r#"{"share_id":"s_test123","grade":"C","html_share_url":"https://usebaric.com/r/s_test123","shortlink_url":"https://baric.app/r/s_test123"}"#;
+        let resp_body = r#"{"share_id":"s_test123","grade":"C","html_share_url":"https://usebaric.com/b/s_test123","shortlink_url":"https://baric.app/b/s_test123"}"#;
         let resp = format!(
             "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
             resp_body.len(),

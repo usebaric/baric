@@ -276,7 +276,7 @@ impl CloudShareReceipt {
             Self::resolve_against_base(cloud_base, &self.html_share_url)
         } else {
             format!(
-                "{}/r/{}",
+                "{}/b/{}",
                 normalize_cloud_base_url(cloud_base),
                 self.share_id
             )

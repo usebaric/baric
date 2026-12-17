@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "baric-cli"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "baric-core",
  "baric-probe",
@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "baric-core"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "baric-net-measure",
  "serde",
@@ -31,7 +31,7 @@ dependencies = [
 
 [[package]]
 name = "baric-probe"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "baric-core",
  "libc",

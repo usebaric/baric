@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 > - **Binary / Crate SemVer (`0.1.0`+)**: Governs CLI flags, exit codes, and Rust library APIs (`0.x.y` increments `MINOR` for breaking CLI/API changes and `PATCH` for backwards-compatible fixes/additions; `1.0.0+` follows strict `MAJOR.MINOR.PATCH`).
 > - **Wire Contract Schemas (`report.v1`, `baric.fingerprint.v1`, `baric.journal.v1`, `baric.bundle.v1`, `baric.net_posture.v1`)**: Governed independently of binary patch releases; additive fields use `#[serde(default)]` so `0.1.x` probes remain wire-compatible with newer Cloud Workers and `baric replay`.
 
+## [0.2.2] - 2026-12-17
+
+### Changed
+- **Shortlinks, Licensing & CLI/README Ergonomics**:
+  - Updated canonical shortlink references to `/b/<id>` (aligning fallback OTLP/CLI URLs with `baric.app/b/<id>`).
+  - Aligned `README.md` license notice to **Apache-2.0** only (matching `Cargo.toml` and `LICENSE`).
+  - Simplified `README.md` and `baric net` top-level help by foregrounding `baric net` / `--ai` / `--http3` / `--cn-routes` and updating the `## Agent Skill` section to show `baric skill install` and `npx skills add usebaric/baric`.
+
 ## [0.2.1] - 2026-12-17
 
 ### Changed
